@@ -104,6 +104,7 @@ const person = (id, firstName, lastName, rest) => ({
   clubs: [],
   graduation: null,
   references: [],
+  guardians: [],
   ...rest,
 });
 
@@ -157,6 +158,18 @@ export const members = {
     graduation: graduations({ date: '2022-09-10', belt: belts.kup5, graduatedBy: [ole] }),
   }),
 };
+
+// A Guardian as member-service shows one on a Member (member-service #45).
+export const guardianOf = ({ id, firstName, lastName, email, phone }) => ({ id, firstName, lastName, email, phone });
+
+// Lea: a child in Randers without a login (no email, no Role), looked after by Mads. Not in
+// `members`, so lists stay as they were; serve her with memberHandlers([...Object.values(members), lea]).
+export const lea = person('99999999-9999-9999-9999-999999999999', 'Lea', 'Lund', {
+  address: { street: 'Storegade 12', city: 'Randers', zipCode: '8900' },
+  email: null,
+  clubs: [clubs.randers],
+  guardians: [guardianOf(members.mads)],
+});
 
 // Each Member's Role as Keycloak holds it (member-service v1.5.0): Ida is an Instructor, Anne an
 // Admin, everyone else a plain Member. GET /members/:id carries it for Admins only.
@@ -254,7 +267,9 @@ export function memberHandlers(list = Object.values(members)) {
       if (!caller) return unauthorised();
       const member = list.find((m) => m.id === params.id);
       if (!member || !visibleTo(caller, member, list)) return notFound();
-      return HttpResponse.json(caller.roles.includes('admin') ? { ...member, role: roleOf(member) } : member);
+      // Admins get the Role, which a Member without a login (no email) doesn't have.
+      const withRole = caller.roles.includes('admin') && member.email;
+      return HttpResponse.json(withRole ? { ...member, role: roleOf(member) } : member);
     }),
     // The caller's own Member record (member-service v1.2.0), or 404 if they have none.
     http.get(api('/profile'), ({ request }) => {

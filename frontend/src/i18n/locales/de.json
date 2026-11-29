@@ -66,7 +66,8 @@
       "references": "Referenzen",
       "noReferences": "Keine Referenzen.",
       "notFound": "Dieses Mitglied gibt es nicht, oder du hast keinen Zugriff darauf.",
-      "created": "Mitglied angelegt. Eine E-Mail zum Festlegen des Passworts wurde an {{email}} gesendet."
+      "created": "Mitglied angelegt. Eine E-Mail zum Festlegen des Passworts wurde an {{email}} gesendet.",
+      "createdNoLogin": "Mitglied ohne Login angelegt."
     },
     "graduation": {
       "date": "Datum",
@@ -122,7 +123,16 @@
       "noClub": "Wähle mindestens einen Verein.",
       "edit": "Bearbeiten",
       "editTitle": "{{name}} bearbeiten",
-      "ownRole": "Ein anderer Admin muss deine Rolle ändern."
+      "ownRole": "Ein anderer Admin muss deine Rolle ändern.",
+      "noEmailHint": "Ein Mitglied ohne E-Mail bekommt kein Login.",
+      "roleNeedsLogin": "Nur ein Mitglied mit Login kann eine Rolle haben."
+    },
+    "login": {
+      "title": "Login",
+      "none": "{{name}} hat kein Login.",
+      "give": "Login geben",
+      "given": "{{name}} hat jetzt ein Login. Eine E-Mail zum Festlegen des Passworts wurde an {{email}} gesendet.",
+      "conflict": "Das Mitglied hat bereits ein Login, oder die E-Mail wird schon verwendet."
     }
   },
   "eligible": {

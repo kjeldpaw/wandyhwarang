@@ -42,7 +42,7 @@ async function fillRequired(user, { clubName = 'Randers Taekwondo Klub' } = {}) 
   await user.type(screen.getByLabelText('Vej'), 'Havnegade 4');
   await user.type(screen.getByLabelText('Postnummer'), '8900');
   await user.type(screen.getByLabelText('By'), 'Randers');
-  await user.type(screen.getByLabelText('E-mail'), 'lotte@example.com');
+  await user.type(screen.getByLabelText('E-mail (valgfri)'), 'lotte@example.com');
   if (clubName) await user.click(screen.getByRole('checkbox', { name: clubName }));
 }
 
@@ -127,11 +127,13 @@ test('the create form says what is missing before anything is sent', async () =>
   await user.type(screen.getByLabelText('Fornavn'), '   ');
   await user.click(screen.getByRole('button', { name: 'Opret medlem' }));
 
-  for (const label of ['Fornavn', 'Efternavn', 'Vej', 'Postnummer', 'By', 'E-mail']) {
+  for (const label of ['Fornavn', 'Efternavn', 'Vej', 'Postnummer', 'By']) {
     expect(screen.getByLabelText(label)).toBeInvalid();
     expect(screen.getByLabelText(label)).toHaveAccessibleDescription('Skal udfyldes.');
   }
   expect(screen.getByLabelText('Telefon (valgfri)')).toBeValid();
+  // A Member without an email gets no login.
+  expect(screen.getByLabelText('E-mail (valgfri)')).toBeValid();
   expect(screen.getByRole('group', { name: 'Klubber' })).toHaveAccessibleDescription('Vælg mindst én klub.');
   expect(requests).toEqual([]);
 });
@@ -142,17 +144,17 @@ test('the create form rejects a malformed email', async () => {
   await screen.findByRole('checkbox', { name: 'Randers Taekwondo Klub' });
 
   await fillRequired(user);
-  await user.clear(screen.getByLabelText('E-mail'));
-  await user.type(screen.getByLabelText('E-mail'), 'lotte@');
+  await user.clear(screen.getByLabelText('E-mail (valgfri)'));
+  await user.type(screen.getByLabelText('E-mail (valgfri)'), 'lotte@');
   await user.click(screen.getByRole('button', { name: 'Opret medlem' }));
 
-  expect(screen.getByLabelText('E-mail')).toHaveAccessibleDescription('Indtast en gyldig e-mail-adresse.');
+  expect(screen.getByLabelText('E-mail (valgfri)')).toHaveAccessibleDescription(/^Indtast en gyldig e-mail-adresse\./);
   expect(screen.getByLabelText('Fornavn')).toBeValid();
   expect(screen.getByRole('group', { name: 'Klubber' })).not.toHaveAccessibleDescription();
   expect(requests).toEqual([]);
 
-  await user.clear(screen.getByLabelText('E-mail'));
-  await user.type(screen.getByLabelText('E-mail'), 'lotte@example.com');
+  await user.clear(screen.getByLabelText('E-mail (valgfri)'));
+  await user.type(screen.getByLabelText('E-mail (valgfri)'), 'lotte@example.com');
   await user.click(screen.getByRole('button', { name: 'Opret medlem' }));
   await screen.findByRole('heading', { level: 2, name: 'Lotte Jensen' });
   expect(requests).toHaveLength(1);

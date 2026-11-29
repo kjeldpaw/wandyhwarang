@@ -66,7 +66,8 @@
       "references": "References",
       "noReferences": "No References.",
       "notFound": "This Member does not exist, or you do not have access to them.",
-      "created": "Member created. An email to set a password has been sent to {{email}}."
+      "created": "Member created. An email to set a password has been sent to {{email}}.",
+      "createdNoLogin": "Member created without a login."
     },
     "graduation": {
       "date": "Date",
@@ -122,7 +123,16 @@
       "noClub": "Choose at least one Club.",
       "edit": "Edit",
       "editTitle": "Edit {{name}}",
-      "ownRole": "Another Admin has to change your Role."
+      "ownRole": "Another Admin has to change your Role.",
+      "noEmailHint": "A Member without an email gets no login.",
+      "roleNeedsLogin": "Only a Member with a login can have a Role."
+    },
+    "login": {
+      "title": "Login",
+      "none": "{{name}} has no login.",
+      "give": "Give login",
+      "given": "{{name}} now has a login. An email to set a password has been sent to {{email}}.",
+      "conflict": "The Member already has a login, or the email is in use."
     }
   },
   "eligible": {

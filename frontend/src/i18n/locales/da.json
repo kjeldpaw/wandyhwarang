@@ -66,7 +66,8 @@
       "references": "Referencer",
       "noReferences": "Ingen referencer.",
       "notFound": "Medlemmet findes ikke, eller du har ikke adgang til det.",
-      "created": "Medlem oprettet. Der er sendt en e-mail til {{email}} om at vælge en adgangskode."
+      "created": "Medlem oprettet. Der er sendt en e-mail til {{email}} om at vælge en adgangskode.",
+      "createdNoLogin": "Medlem oprettet uden login."
     },
     "graduation": {
       "date": "Dato",
@@ -122,7 +123,16 @@
       "noClub": "Vælg mindst én klub.",
       "edit": "Rediger",
       "editTitle": "Rediger {{name}}",
-      "ownRole": "En anden Admin skal ændre din rolle."
+      "ownRole": "En anden Admin skal ændre din rolle.",
+      "noEmailHint": "Et medlem uden e-mail får ikke noget login.",
+      "roleNeedsLogin": "Kun et medlem med login kan få en rolle."
+    },
+    "login": {
+      "title": "Login",
+      "none": "{{name}} har ikke noget login.",
+      "give": "Giv login",
+      "given": "{{name}} har fået et login. Der er sendt en e-mail til {{email}} om at vælge en adgangskode.",
+      "conflict": "Medlemmet har allerede et login, eller e-mailen er i brug."
     }
   },
   "eligible": {

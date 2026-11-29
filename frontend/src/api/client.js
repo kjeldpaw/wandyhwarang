@@ -117,11 +117,18 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
     members: {
       /** Members the caller may see (Admin: all; Instructor: sharing a Club; Member: self): Member[] */
       list: () => request('GET', '/members'),
-      /** One Member: {id, firstName, lastName, address, phone, email, dateOfBirth, clubs, graduation, references, role?} (role: Admins only) */
+      /**
+       * One Member: {id, firstName, lastName, address, phone, email, dateOfBirth, clubs, graduation, references,
+       * guardians, role?}. email is null for a Member without a login, who has no role either (role: Admins only).
+       * guardians: {id, firstName, lastName, email, phone}[]
+       */
       get: (id) => request('GET', member(id)),
-      /** {firstName, lastName, address{street, city, zipCode}, phone?, email, dateOfBirth?, clubIds[], role?} -> Member (409: email exists; role is Admin only) */
+      /**
+       * {firstName, lastName, address{street, city, zipCode}, phone?, email?, dateOfBirth?, clubIds[], role?} -> Member
+       * (409: email exists; role is Admin only). Without an email (null) the Member gets no login and no Role (400 with one).
+       */
       create: (body) => request('POST', '/members', body),
-      /** Same as create without clubIds; email is required but can't change -> Member */
+      /** Same as create without clubIds and role; the email is ignored, it can't change -> Member */
       update: (id, body) => request('PUT', member(id), body),
       /** Admin only, never for the caller's own record: 'member' | 'instructor' | 'admin' -> Member with its role */
       updateRole: (id, role) => request('PUT', `${member(id)}/role`, { role }),
@@ -131,6 +138,12 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
       addClub: (id, clubId) => request('PUT', `${member(id)}/clubs/${encodeURIComponent(clubId)}`),
       /** -> Member (409: it is the Member's last Club) */
       removeClub: (id, clubId) => request('DELETE', `${member(id)}/clubs/${encodeURIComponent(clubId)}`),
+      /** Instructor/Admin: gives a Member without a login one with `email` -> Member (409: has a login, or email in use) */
+      giveLogin: (id, email) => request('POST', `${member(id)}/login`, { email }),
+      /** Instructor/Admin: makes the Member with `email` (any Club) a Guardian of the Member -> Member (404: no such Member) */
+      addGuardian: (id, email) => request('POST', `${member(id)}/guardians`, { email }),
+      /** Instructor/Admin: ends the Guardian's looking after the Member -> Member */
+      removeGuardian: (id, guardianId) => request('DELETE', `${member(id)}/guardians/${encodeURIComponent(guardianId)}`),
     },
     graduations: {
       /** {date, beltId, examinerIds} -> Member (the new one becomes member.graduation) */
