@@ -66,7 +66,8 @@
       "references": "Referencer",
       "noReferences": "Ingen referencer.",
       "notFound": "Medlemmet findes ikke, eller du har ikke adgang til det.",
-      "created": "Medlem oprettet. Der er sendt en e-mail til {{email}} om at vælge en adgangskode."
+      "created": "Medlem oprettet. Der er sendt en e-mail til {{email}} om at vælge en adgangskode.",
+      "createdNoLogin": "Medlem oprettet uden login."
     },
     "graduation": {
       "date": "Dato",
@@ -122,7 +123,26 @@
       "noClub": "Vælg mindst én klub.",
       "edit": "Rediger",
       "editTitle": "Rediger {{name}}",
-      "ownRole": "En anden Admin skal ændre din rolle."
+      "ownRole": "En anden Admin skal ændre din rolle.",
+      "noEmailHint": "Et medlem uden e-mail får ikke noget login.",
+      "roleNeedsLogin": "Kun et medlem med login kan få en rolle."
+    },
+    "login": {
+      "title": "Login",
+      "none": "{{name}} har ikke noget login.",
+      "give": "Giv login",
+      "given": "{{name}} har fået et login. Der er sendt en e-mail til {{email}} om at vælge en adgangskode.",
+      "conflict": "Medlemmet har allerede et login, eller e-mailen er i brug."
+    },
+    "guardians": {
+      "title": "Værger",
+      "none": "Ingen værger.",
+      "email": "Værgens e-mail",
+      "add": "Tilføj værge",
+      "remove": "Fjern",
+      "removeOne": "Fjern {{name}} som værge",
+      "notFound": "Der findes intet medlem med denne e-mail.",
+      "self": "Et medlem kan ikke være sin egen værge."
     }
   },
   "eligible": {
@@ -146,7 +166,12 @@
     "createIntro": "Din profil er ikke oprettet endnu. Udfyld dine oplysninger, og vælg de klubber, du træner i.",
     "create": "Opret profil",
     "conflict": "Du har allerede en profil, eller en anden har din e-mail. Kontakt en Admin.",
-    "skip": "Spring over"
+    "skip": "Spring over",
+    "lookedAfter": {
+      "title": "Medlemmer jeg er værge for",
+      "back": "Tilbage til min profil",
+      "emailHint": "Kontakt en Admin for at ændre medlemmets e-mail."
+    }
   },
   "notFound": {
     "title": "Ikke fundet",

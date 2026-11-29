@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DraftRestored, useFormDraft } from '../api/formDraft';
-import { sortClubs } from './member';
+import { emailProblem, sortClubs } from './member';
 import '../styles/MemberForm.css';
 
 // A Member's Role, lowest first: realm roles as member-service takes them.
@@ -29,7 +29,7 @@ export function personalDetailsOf(values) {
     lastName: text('lastName'),
     address: { street: text('street'), city: text('city'), zipCode: text('zipCode') },
     phone: text('phone') || null,
-    email: text('email'),
+    email: text('email') || null, // no email: a Member without a login
     dateOfBirth: values.dateOfBirth || null,
   };
 }
@@ -40,29 +40,36 @@ export function profileDetailsOf(values) {
   return details;
 }
 
-const REQUIRED = ['firstName', 'lastName', 'street', 'zipCode', 'city', 'email'];
-// Close to what member-service's @Email accepts: something@something, no spaces, a dot in the domain.
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const REQUIRED = ['firstName', 'lastName', 'street', 'zipCode', 'city'];
 
 /**
- * Problems with the form values, as translation keys by field name (`clubIds` when Clubs are chosen).
- * A read-only email is not the person's to fix, and the caller doesn't submit it, so it isn't checked.
+ * Problems with the form values, as translation keys by field name (`clubIds` when Clubs are
+ * chosen). A read-only email is not the person's to fix, and the caller doesn't submit it, so it
+ * isn't checked.
  */
-function validate(values, { withClubs, withEmail }) {
+function validate(values, { withClubs, emailMode }) {
   const errors = {};
-  const required = withEmail ? REQUIRED : REQUIRED.filter((name) => name !== 'email');
-  for (const name of required) if (!values[name].trim()) errors[name] = 'members.form.required';
-  if (withEmail && !errors.email && !EMAIL.test(values.email.trim())) errors.email = 'members.form.invalidEmail';
+  for (const name of REQUIRED) if (!values[name].trim()) errors[name] = 'members.form.required';
+  if (emailMode !== 'readOnly') {
+    const problem = emailProblem(values.email, { optional: emailMode === 'optional' });
+    if (problem) errors.email = problem;
+  }
   if (withClubs && values.clubIds.length === 0) errors.clubIds = 'members.form.noClub';
   return errors;
 }
 
 /**
  * The create/edit form for a Member's personal details. `clubs` (create only) are the Clubs
- * to choose from; without it the form has no Club choice. `emailReadOnly` on edit, since the
- * email is the Keycloak username; `emailHint` describes the email field, e.g. how to change it.
+ * to choose from; without it the form has no Club choice. `emailMode` is one of:
+ * - `'required'` (the default): the email must be given.
+ * - `'optional'` on create: a Member without an email gets no login, and so no Role.
+ * - `'readOnly'` on edit, since the email is the Keycloak username; a Member without a login
+ *   then has no email field.
+ * `emailHint` describes the email field, e.g. how to change it.
  * `role` (Admins only) adds a Role select: `{ disabled, hint }`, e.g. disabled with a hint when
- * an Admin edits their own record. `onSubmit(values)` is called with valid form values only.
+ * an Admin edits their own record. Only a Member with a login has a Role: with an optional email
+ * the select is disabled while the email is blank, and the values then carry no `role`, as they
+ * don't without a Role select. `onSubmit(values)` is called with valid form values only.
  * `draftKey` (unique per form) keeps the values across a trip to the Keycloak login: if the
  * session is lost while `onSubmit` runs, the form comes back filled in, saying so, and waits
  * for the person to submit again.
@@ -70,7 +77,7 @@ function validate(values, { withClubs, withEmail }) {
 export default function MemberForm({
   initial,
   clubs,
-  emailReadOnly = false,
+  emailMode = 'required',
   emailHint,
   role,
   draftKey,
@@ -126,11 +133,16 @@ export default function MemberForm({
     );
   };
 
+  // Only a Member with a login, which an optional email decides, has a Role.
+  const noLogin = emailMode === 'optional' && !values.email.trim();
+  const roleState = noLogin ? { disabled: true, hint: t('members.form.roleNeedsLogin') } : role;
+
   const submit = (event) => {
     event.preventDefault();
-    const problems = validate(values, { withClubs: Boolean(clubs), withEmail: !emailReadOnly });
+    const problems = validate(values, { withClubs: Boolean(clubs), emailMode });
     setErrors(problems);
-    if (Object.keys(problems).length === 0) draft.keep(values, () => onSubmit(values));
+    const submitted = role && !noLogin ? values : { ...values, role: undefined };
+    if (Object.keys(problems).length === 0) draft.keep(values, () => onSubmit(submitted));
   };
 
   return (
@@ -142,10 +154,17 @@ export default function MemberForm({
       {field('zipCode', t('members.form.zipCode'), { input: { autoComplete: 'postal-code' } })}
       {field('city', t('members.form.city'), { input: { autoComplete: 'address-level2' } })}
       {field('phone', t('members.form.optional', { field: t('members.fields.phone') }), { input: { type: 'tel' } })}
-      {field('email', t('members.fields.email'), {
-        input: { type: 'email', readOnly: emailReadOnly },
-        hint: emailHint,
-      })}
+      {(emailMode !== 'readOnly' || values.email) &&
+        field(
+          'email',
+          emailMode === 'optional'
+            ? t('members.form.optional', { field: t('members.fields.email') })
+            : t('members.fields.email'),
+          {
+            input: { type: 'email', readOnly: emailMode === 'readOnly' },
+            hint: emailHint,
+          },
+        )}
       {field('dateOfBirth', t('members.form.optional', { field: t('members.fields.dateOfBirth') }), {
         input: { type: 'date' },
       })}
@@ -164,31 +183,7 @@ export default function MemberForm({
           ))}
         </fieldset>
       )}
-      {role && (
-        <p className="form-group">
-          <label>
-            {t('members.fields.role')}{' '}
-            <select
-              name="role"
-              value={values.role}
-              onChange={set('role')}
-              disabled={role.disabled}
-              aria-describedby={role.hint ? `${idPrefix}-role-hint` : undefined}
-            >
-              {ROLES.map((name) => (
-                <option key={name} value={name}>
-                  {t(`roles.${name}`)}
-                </option>
-              ))}
-            </select>
-          </label>{' '}
-          {role.hint && (
-            <span id={`${idPrefix}-role-hint`} className="field-hint">
-              {role.hint}
-            </span>
-          )}
-        </p>
-      )}
+      {role && <RoleSelect {...roleState} value={values.role} onChange={set('role')} idPrefix={idPrefix} />}
       {children}
       <div className="form-actions">
         <button type="submit" disabled={busy}>
@@ -196,5 +191,34 @@ export default function MemberForm({
         </button>
       </div>
     </form>
+  );
+}
+
+function RoleSelect({ value, onChange, disabled, hint, idPrefix }) {
+  const { t } = useTranslation();
+  return (
+    <p className="form-group">
+      <label>
+        {t('members.fields.role')}{' '}
+        <select
+          name="role"
+          value={value}
+          onChange={onChange}
+          disabled={disabled}
+          aria-describedby={hint ? `${idPrefix}-role-hint` : undefined}
+        >
+          {ROLES.map((name) => (
+            <option key={name} value={name}>
+              {t(`roles.${name}`)}
+            </option>
+          ))}
+        </select>
+      </label>{' '}
+      {hint && (
+        <span id={`${idPrefix}-role-hint`} className="field-hint">
+          {hint}
+        </span>
+      )}
+    </p>
   );
 }

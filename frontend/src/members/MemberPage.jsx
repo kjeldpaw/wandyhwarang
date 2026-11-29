@@ -3,10 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import ApiErrorMessage from '../api/ApiErrorMessage';
 import { ERROR_KINDS } from '../api/client';
+import { useApi } from '../api/ApiProvider';
 import { useApiData } from '../api/useApiData';
+import { useSession } from '../auth/useSession';
 import NotFound from '../NotFound';
 import ClubsSection from './detail/ClubsSection';
 import DeleteMember from './detail/DeleteMember';
+import GiveLoginSection from './detail/GiveLoginSection';
+import GuardiansSection from './detail/GuardiansSection';
 import GraduationsSection from './detail/GraduationsSection';
 import PersonalDetailsSection from './detail/PersonalDetailsSection';
 import ReferencesSection from './detail/ReferencesSection';
@@ -18,12 +22,15 @@ import '../styles/MemberDetail.css';
  * part of the record. Each section gets the Member and `onChange(updatedMember)`: every
  * member-service write on a Member resolves with the whole updated Member, so a section
  * that writes passes that result to onChange and the page re-renders all sections. Those
- * results carry no Role, so the page keeps the one it loaded. Right after the Member is
+ * results carry no Role, so the page keeps the one it loaded. Instructors and Admins give a
+ * Member without a login their own login here. Right after the Member is
  * created (router state `created: { id, email }` from /members/new) it says so, until the
  * person leaves the page.
  */
 export default function MemberPage() {
   const { t } = useTranslation();
+  const api = useApi();
+  const { isInstructor } = useSession();
   const { id } = useParams();
   const { data: member, error, loading, setData: setMember } = useApiData((api) => api.members.get(id), [id]);
   const location = useLocation();
@@ -43,18 +50,24 @@ export default function MemberPage() {
   if (error?.kind === ERROR_KINDS.notFound) return <NotFound message={t('members.detail.notFound')} />;
   if (error) return <ApiErrorMessage error={error} />;
 
-  const onChange = (updated) => setMember({ ...updated, role: member.role });
+  // A Member who just got a login has a Role; one without a login (and so without a Role) has none.
+  const onChange = (updated) => setMember({ ...updated, role: updated.role ?? member.role });
   return (
     <article className="card member-detail">
       <h2>{fullName(member)}</h2>
       {created?.id === member.id && (
         <p role="status" className="notice">
-          {t('members.detail.created', { email: created.email })}
+          {created.email ? t('members.detail.created', { email: created.email }) : t('members.detail.createdNoLogin')}
         </p>
       )}
       <DeleteMember member={member} />
       <PersonalDetailsSection member={member} onChange={onChange} />
+      {/* Gated here, not in GiveLoginSection: a Guardian gives a login too, on LookedAfterPage. */}
+      {isInstructor && (
+        <GiveLoginSection member={member} give={(email) => api.members.giveLogin(member.id, email)} onChange={onChange} />
+      )}
       <ClubsSection member={member} onChange={onChange} />
+      <GuardiansSection member={member} onChange={onChange} />
       <GraduationsSection member={member} onChange={onChange} />
       <ReferencesSection member={member} onChange={onChange} />
     </article>

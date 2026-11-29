@@ -18,7 +18,7 @@ export default function EditPersonalDetails({ member, emailHint, role, draftKey,
       <h2>{t('members.form.editTitle', { name: fullName(member) })}</h2>
       <MemberForm
         initial={member}
-        emailReadOnly
+        emailMode="readOnly"
         emailHint={emailHint}
         role={role}
         draftKey={draftKey}

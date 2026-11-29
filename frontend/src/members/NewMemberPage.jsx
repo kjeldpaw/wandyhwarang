@@ -8,7 +8,10 @@ import { useOwnClubs } from '../auth/useOwnClubs';
 import { useSession } from '../auth/useSession';
 import MemberForm, { personalDetailsOf } from './MemberForm';
 
-/** /members/new: an Instructor or Admin registers a Member; member-service sends them a set-password email. */
+/**
+ * /members/new: an Instructor or Admin registers a Member. With an email member-service gives
+ * them a login and sends a set-password email; without one the Member has no login.
+ */
 export default function NewMemberPage() {
   const { isInstructor } = useSession();
   if (!isInstructor) return <ApiErrorMessage error={{ kind: ERROR_KINDS.forbidden }} />;
@@ -26,8 +29,9 @@ function NewMember() {
 
   const create = (values) =>
     run(async () => {
-      // Only Admins give a Role; member-service makes everyone else's new Members plain Members.
-      const role = isAdmin ? { role: values.role } : {};
+      // MemberForm gives a Role only through an Admin's Role select, and only with an email;
+      // member-service makes every other new Member with a login a plain Member.
+      const role = values.role ? { role: values.role } : {};
       const member = await api.members.create({ ...personalDetailsOf(values), clubIds: values.clubIds, ...role });
       // The Member's page says the Member was created, and where the setup email went.
       navigate(`/members/${member.id}`, { state: { created: { id: member.id, email: member.email } } });
@@ -45,6 +49,8 @@ function NewMember() {
       {clubs && (
         <MemberForm
           clubs={clubs}
+          emailMode="optional"
+          emailHint={t('members.form.noEmailHint')}
           role={isAdmin ? {} : undefined}
           draftKey="member:new"
           submitLabel={t('members.form.create')}

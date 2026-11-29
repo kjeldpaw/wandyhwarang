@@ -66,7 +66,8 @@
       "references": "Referenzen",
       "noReferences": "Keine Referenzen.",
       "notFound": "Dieses Mitglied gibt es nicht, oder du hast keinen Zugriff darauf.",
-      "created": "Mitglied angelegt. Eine E-Mail zum Festlegen des Passworts wurde an {{email}} gesendet."
+      "created": "Mitglied angelegt. Eine E-Mail zum Festlegen des Passworts wurde an {{email}} gesendet.",
+      "createdNoLogin": "Mitglied ohne Login angelegt."
     },
     "graduation": {
       "date": "Datum",
@@ -122,7 +123,26 @@
       "noClub": "Wähle mindestens einen Verein.",
       "edit": "Bearbeiten",
       "editTitle": "{{name}} bearbeiten",
-      "ownRole": "Ein anderer Admin muss deine Rolle ändern."
+      "ownRole": "Ein anderer Admin muss deine Rolle ändern.",
+      "noEmailHint": "Ein Mitglied ohne E-Mail bekommt kein Login.",
+      "roleNeedsLogin": "Nur ein Mitglied mit Login kann eine Rolle haben."
+    },
+    "login": {
+      "title": "Login",
+      "none": "{{name}} hat kein Login.",
+      "give": "Login geben",
+      "given": "{{name}} hat jetzt ein Login. Eine E-Mail zum Festlegen des Passworts wurde an {{email}} gesendet.",
+      "conflict": "Das Mitglied hat bereits ein Login, oder die E-Mail wird schon verwendet."
+    },
+    "guardians": {
+      "title": "Betreuer",
+      "none": "Keine Betreuer.",
+      "email": "E-Mail des Betreuers",
+      "add": "Betreuer hinzufügen",
+      "remove": "Entfernen",
+      "removeOne": "{{name}} als Betreuer entfernen",
+      "notFound": "Kein Mitglied hat diese E-Mail.",
+      "self": "Ein Mitglied kann nicht sein eigener Betreuer sein."
     }
   },
   "eligible": {
@@ -146,7 +166,12 @@
     "createIntro": "Dein Profil ist noch nicht eingerichtet. Fülle deine Angaben aus und wähle die Vereine, in denen du trainierst.",
     "create": "Profil erstellen",
     "conflict": "Du hast bereits ein Profil, oder jemand anderes hat deine E-Mail. Wende dich an einen Admin.",
-    "skip": "Überspringen"
+    "skip": "Überspringen",
+    "lookedAfter": {
+      "title": "Mitglieder, die ich betreue",
+      "back": "Zurück zu meinem Profil",
+      "emailHint": "Wende dich an einen Admin, um die E-Mail des Mitglieds zu ändern."
+    }
   },
   "notFound": {
     "title": "Nicht gefunden",

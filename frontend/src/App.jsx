@@ -8,6 +8,7 @@ import MemberListPage from './members/MemberListPage';
 import MemberPage from './members/MemberPage';
 import NewMemberPage from './members/NewMemberPage';
 import NotFound from './NotFound';
+import LookedAfterPage from './profile/LookedAfterPage';
 import ProfilePage from './profile/ProfilePage';
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
               <Route path="/members/:id" element={<MemberPage />} />
               <Route path="/members/:id/edit" element={<EditMemberPage />} />
               <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/profile/looked-after/:id" element={<LookedAfterPage />} />
               <Route path="/eligible" element={<EligiblePage />} />
               <Route path="/clubs" element={<ClubsPage />} />
               <Route path="*" element={<NotFound />} />

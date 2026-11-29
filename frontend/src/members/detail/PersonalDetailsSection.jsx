@@ -5,8 +5,8 @@ import { useFormatDate } from '../../i18n/formatDate';
 import Section from './Section';
 
 /**
- * Name is the page heading; this shows address, phone, email, date of birth and, when
- * member-service sends it (to Admins only), the Member's Role.
+ * Name is the page heading; this shows address, phone, email (if they have a login), date of
+ * birth and, when member-service sends it (to Admins only), the Member's Role.
  * `editAction` replaces the Edit link Instructors and Admins get to /members/:id/edit, e.g.
  * with the Profile's own Edit button.
  */
@@ -30,8 +30,13 @@ export default function PersonalDetailsSection({ member, editAction }) {
         </dd>
         <dt>{t('members.fields.phone')}</dt>
         <dd>{member.phone || missing}</dd>
-        <dt>{t('members.fields.email')}</dt>
-        <dd>{member.email}</dd>
+        {/* A Member without a login has no email. */}
+        {member.email && (
+          <>
+            <dt>{t('members.fields.email')}</dt>
+            <dd>{member.email}</dd>
+          </>
+        )}
         <dt>{t('members.fields.dateOfBirth')}</dt>
         <dd>{member.dateOfBirth ? formatDate(member.dateOfBirth) : missing}</dd>
         {member.role && (

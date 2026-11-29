@@ -52,7 +52,7 @@ test('an expired session while creating a Member brings the form back filled in,
   await first.user.type(screen.getByLabelText('Vej'), 'Havnegade 4');
   await first.user.type(screen.getByLabelText('Postnummer'), '8900');
   await first.user.type(screen.getByLabelText('By'), 'Randers');
-  await first.user.type(screen.getByLabelText('E-mail'), 'lotte@example.com');
+  await first.user.type(screen.getByLabelText('E-mail (valgfri)'), 'lotte@example.com');
   await first.user.click(screen.getByRole('checkbox', { name: 'Randers Taekwondo Klub' }));
   await first.user.selectOptions(screen.getByLabelText('Rolle'), 'instructor');
   await first.user.click(screen.getByRole('button', { name: 'Opret medlem' }));
@@ -61,7 +61,7 @@ test('an expired session while creating a Member brings the form back filled in,
 
   expect(await screen.findByRole('heading', { level: 2, name: 'Nyt medlem' })).toBeInTheDocument();
   expect(await screen.findByLabelText('Fornavn')).toHaveValue('Lotte');
-  expect(screen.getByLabelText('E-mail')).toHaveValue('lotte@example.com');
+  expect(screen.getByLabelText('E-mail (valgfri)')).toHaveValue('lotte@example.com');
   expect(screen.getByRole('checkbox', { name: 'Randers Taekwondo Klub' })).toBeChecked();
   expect(screen.getByLabelText('Rolle')).toHaveValue('instructor');
   expect(screen.getByRole('alert')).toHaveTextContent(
@@ -86,7 +86,7 @@ test('once a Member is created, the new Member form starts empty again', async (
   await first.user.type(screen.getByLabelText('Vej'), 'Havnegade 4');
   await first.user.type(screen.getByLabelText('Postnummer'), '8900');
   await first.user.type(screen.getByLabelText('By'), 'Randers');
-  await first.user.type(screen.getByLabelText('E-mail'), 'lotte@example.com');
+  await first.user.type(screen.getByLabelText('E-mail (valgfri)'), 'lotte@example.com');
   await first.user.click(screen.getByRole('checkbox', { name: 'Randers Taekwondo Klub' }));
   await first.user.click(screen.getByRole('button', { name: 'Opret medlem' }));
   const again = await logInAgain(first, 'admin');
@@ -110,7 +110,7 @@ test('a save that fails for another reason does not come back on the next visit'
   await first.user.type(screen.getByLabelText('Vej'), 'Havnegade 4');
   await first.user.type(screen.getByLabelText('Postnummer'), '8900');
   await first.user.type(screen.getByLabelText('By'), 'Randers');
-  await first.user.type(screen.getByLabelText('E-mail'), 'lotte@example.com');
+  await first.user.type(screen.getByLabelText('E-mail (valgfri)'), 'lotte@example.com');
   await first.user.click(screen.getByRole('checkbox', { name: 'Randers Taekwondo Klub' }));
   await first.user.click(screen.getByRole('button', { name: 'Opret medlem' }));
   await screen.findByRole('alert');

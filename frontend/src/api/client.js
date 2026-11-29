@@ -108,6 +108,7 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
   }
 
   const member = (id) => `/members/${encodeURIComponent(id)}`;
+  const lookedAfter = (id) => `/profile/looked-after/${encodeURIComponent(id)}`;
 
   // Shapes are member-service's (see its api/*.java). Every write on a Member's Clubs,
   // Graduations or References resolves with the whole updated Member.
@@ -117,11 +118,18 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
     members: {
       /** Members the caller may see (Admin: all; Instructor: sharing a Club; Member: self): Member[] */
       list: () => request('GET', '/members'),
-      /** One Member: {id, firstName, lastName, address, phone, email, dateOfBirth, clubs, graduation, references, role?} (role: Admins only) */
+      /**
+       * One Member: {id, firstName, lastName, address, phone, email, dateOfBirth, clubs, graduation, references,
+       * guardians, role?}. email is null for a Member without a login, who has no role either (role: Admins only).
+       * guardians: {id, firstName, lastName, email, phone}[]
+       */
       get: (id) => request('GET', member(id)),
-      /** {firstName, lastName, address{street, city, zipCode}, phone?, email, dateOfBirth?, clubIds[], role?} -> Member (409: email exists; role is Admin only) */
+      /**
+       * {firstName, lastName, address{street, city, zipCode}, phone?, email?, dateOfBirth?, clubIds[], role?} -> Member
+       * (409: email exists; role is Admin only). Without an email (null) the Member gets no login and no Role (400 with one).
+       */
       create: (body) => request('POST', '/members', body),
-      /** Same as create without clubIds; email is required but can't change -> Member */
+      /** Same as create without clubIds and role; the email is ignored, it can't change -> Member */
       update: (id, body) => request('PUT', member(id), body),
       /** Admin only, never for the caller's own record: 'member' | 'instructor' | 'admin' -> Member with its role */
       updateRole: (id, role) => request('PUT', `${member(id)}/role`, { role }),
@@ -131,6 +139,12 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
       addClub: (id, clubId) => request('PUT', `${member(id)}/clubs/${encodeURIComponent(clubId)}`),
       /** -> Member (409: it is the Member's last Club) */
       removeClub: (id, clubId) => request('DELETE', `${member(id)}/clubs/${encodeURIComponent(clubId)}`),
+      /** Instructor/Admin: gives a Member without a login one with `email` -> Member (409: has a login, or email in use) */
+      giveLogin: (id, email) => request('POST', `${member(id)}/login`, { email }),
+      /** Instructor/Admin: makes the Member with `email` (any Club) a Guardian of the Member -> Member (404: no such Member) */
+      addGuardian: (id, email) => request('POST', `${member(id)}/guardians`, { email }),
+      /** Instructor/Admin: ends the Guardian's looking after the Member -> Member */
+      removeGuardian: (id, guardianId) => request('DELETE', `${member(id)}/guardians/${encodeURIComponent(guardianId)}`),
     },
     graduations: {
       /** {date, beltId, examinerIds} -> Member (the new one becomes member.graduation) */
@@ -157,15 +171,31 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
         request('DELETE', `${member(memberId)}/reference/${encodeURIComponent(referenceId)}`),
     },
     profile: {
-      /** The caller's own Member record, their Profile: Member (404: they have none yet) */
+      /**
+       * The caller's own Member record, their Profile: Member (404: they have none yet), plus
+       * lookedAfter: {id, firstName, lastName}[] by name, the Members they are Guardian of.
+       */
       get: () => request('GET', '/profile'),
-      /** {firstName, lastName, address{street, city, zipCode}, phone?, dateOfBirth?}; no email, no Clubs -> Member */
+      /**
+       * {firstName, lastName, address{street, city, zipCode}, phone?, dateOfBirth?}; no email, no
+       * Clubs -> the Profile, with lookedAfter as get has it
+       */
       update: (body) => request('PUT', '/profile', body),
       /**
-       * Same plus clubIds[] (at least one, any Club) -> Member. The id and email come from the token.
+       * Same plus clubIds[] (at least one, any Club) -> the Profile, with lookedAfter as get has it.
+       * The id and email come from the token.
        * 409: the caller already has a Member record, or another Member has their email.
        */
       create: (body) => request('POST', '/profile', body),
+      /** The Members a Guardian looks after, by Profile; 404 for anyone not their Guardian, Admins included. */
+      lookedAfter: {
+        /** -> Member (no role) */
+        get: (id) => request('GET', lookedAfter(id)),
+        /** Same body as profile.update -> Member */
+        update: (id, body) => request('PUT', lookedAfter(id), body),
+        /** Gives the Member without a login one with `email` -> Member (409: has a login, or email in use) */
+        giveLogin: (id, email) => request('POST', `${lookedAfter(id)}/login`, { email }),
+      },
     },
     clubs: {
       /** All Clubs: Club[] {id, name, address{street, city, zipCode}} */

@@ -1,35 +1,29 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useApi } from '../api/ApiProvider';
-import { readDraft } from '../api/drafts';
 import ApiErrorMessage from '../api/ApiErrorMessage';
 import { ERROR_KINDS } from '../api/client';
 import { useApiData } from '../api/useApiData';
 import { useWrite } from '../api/useWrite';
 import { useSession } from '../auth/useSession';
-import ClubsSection from '../members/detail/ClubsSection';
-import GraduationsSection from '../members/detail/GraduationsSection';
-import PersonalDetailsSection from '../members/detail/PersonalDetailsSection';
-import ReferencesSection from '../members/detail/ReferencesSection';
-import EditPersonalDetails from '../members/EditPersonalDetails';
+import Section from '../members/detail/Section';
 import MemberForm, { profileDetailsOf } from '../members/MemberForm';
 import { fullName } from '../members/member';
 import '../styles/MemberDetail.css';
+import ProfileView from './ProfileView';
 
 /**
  * /profile: the logged-in person's own Member record, their Profile. They view it and edit
  * their personal details, but not their email. Clubs, Graduations and References are
  * read-only here for every role; Instructors and Admins change their own on /members/:id. Someone
  * who logs in without a Member record (member-service answers 404) creates their Profile here.
+ * A Guardian also sees the Members they look after, each linking to that Member's Profile
+ * (LookedAfterPage).
  */
-const PROFILE_EDIT = 'profile:edit';
-
 export default function ProfilePage() {
   const { t } = useTranslation();
   const { data: profile, error, loading, setData: setProfile } = useApiData((api) => api.profile.get(), []);
-  // Edited details kept across a login (see MemberForm's draftKey) reopen the edit form.
-  const [editing, setEditing] = useState(() => Boolean(readDraft(PROFILE_EDIT)));
+  const api = useApi();
 
   if (loading)
     return (
@@ -40,50 +34,33 @@ export default function ProfilePage() {
   if (error?.kind === ERROR_KINDS.notFound) return <CreateProfile onCreated={setProfile} />;
   if (error) return <ApiErrorMessage error={error} />;
 
-  if (editing)
-    return (
-      <EditProfile
-        profile={profile}
-        onSaved={(saved) => {
-          setProfile(saved);
-          setEditing(false);
-        }}
-        onCancel={() => setEditing(false)}
-      />
-    );
-
-  const edit = (
-    <button type="button" className="btn btn-secondary" onClick={() => setEditing(true)}>
-      {t('members.form.edit')}
-    </button>
-  );
   return (
-    <article className="card member-detail">
-      <h2>{fullName(profile)}</h2>
-      <PersonalDetailsSection member={profile} editAction={edit} />
-      {/* Read-only for every role: Instructors and Admins change their own on /members/:id. */}
-      <ClubsSection member={profile} readOnly />
-      <GraduationsSection member={profile} readOnly />
-      <ReferencesSection member={profile} readOnly />
-    </article>
+    <ProfileView
+      profile={profile}
+      // member-service answers a Profile update with lookedAfter, as it does GET.
+      onChange={setProfile}
+      update={(details) => api.profile.update(details)}
+      draftKey="profile:edit"
+      emailHint={t('profile.emailHint')}
+    >
+      <LookedAfterSection members={profile.lookedAfter ?? []} />
+    </ProfileView>
   );
 }
 
-function EditProfile({ profile, onSaved, onCancel }) {
+function LookedAfterSection({ members }) {
   const { t } = useTranslation();
-  const api = useApi();
+  if (members.length === 0) return null;
   return (
-    <EditPersonalDetails
-      member={profile}
-      emailHint={t('profile.emailHint')}
-      draftKey={PROFILE_EDIT}
-      save={async (values) => onSaved(await api.profile.update(profileDetailsOf(values)))}
-      cancel={
-        <button type="button" className="btn btn-secondary" onClick={onCancel}>
-          {t('app.cancel')}
-        </button>
-      }
-    />
+    <Section title={t('profile.lookedAfter.title')}>
+      <ul className="item-list">
+        {members.map((member) => (
+          <li key={member.id}>
+            <Link to={`/profile/looked-after/${member.id}`}>{fullName(member)}</Link>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }
 
@@ -113,7 +90,7 @@ function CreateProfile({ onCreated }) {
         <MemberForm
           initial={fromLogin}
           clubs={clubs}
-          emailReadOnly
+          emailMode="readOnly"
           emailHint={t('profile.emailHint')}
           draftKey="profile:new"
           submitLabel={t('profile.create')}

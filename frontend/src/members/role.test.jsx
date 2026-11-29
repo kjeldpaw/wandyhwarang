@@ -35,7 +35,7 @@ async function fillRequired(user) {
   await user.type(screen.getByLabelText('Vej'), 'Havnegade 4');
   await user.type(screen.getByLabelText('Postnummer'), '8900');
   await user.type(screen.getByLabelText('By'), 'Randers');
-  await user.type(screen.getByLabelText('E-mail'), 'lotte@example.com');
+  await user.type(screen.getByLabelText('E-mail (valgfri)'), 'lotte@example.com');
   await user.click(screen.getByRole('checkbox', { name: 'Randers Taekwondo Klub' }));
 }
 

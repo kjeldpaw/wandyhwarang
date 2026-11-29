@@ -88,6 +88,17 @@
   border-bottom: none;
 }
 
+/* A Guardian: name, then email and phone in muted text. */
+.guardian {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
+.guardian > span + span {
+  color: var(--color-muted);
+}
+
 .inline-form {
   display: flex;
   align-items: flex-end;

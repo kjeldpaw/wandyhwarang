@@ -35,16 +35,19 @@ const newProfile = ({ clubIds, ...body }) => ({
   clubs: Object.values(clubs).filter((club) => clubIds.includes(club.id)),
   graduation: null,
   references: [],
+  guardians: [],
+  lookedAfter: [],
 });
 
-// Records the bodies of PUT /profile and answers with the Profile updated from the body.
+// Records the bodies of PUT /profile and answers with the Profile updated from the body, and the
+// Members it looks after (none).
 function onUpdate(profile = members.mads) {
   const requests = [];
   server.use(
     http.put(api('/profile'), async ({ request }) => {
       const body = await request.json();
       requests.push(body);
-      return HttpResponse.json({ ...profile, ...body });
+      return HttpResponse.json({ ...profile, ...body, lookedAfter: [] });
     }),
   );
   return requests;
