@@ -59,7 +59,7 @@ Belt names are not translated. Translations of the glossary words: Member =
 Medlem / Mitglied, Club = Klub / Verein, Belt = Bælte / Gürtel, Graduation =
 Graduering / Graduierung, Examiner = Eksaminator / Prüfer, Reference =
 Reference / Referenz, Instructor = Instruktør / Instruktor, Admin = Admin,
-Eligible = Berettiget / Berechtigt.
+Eligible = Berettiget / Berechtigt, Guardian = Værge / Betreuer.
 
 ## Layout and commands
 
@@ -84,7 +84,12 @@ part of the record in `frontend/src/members/detail/`. `/profile`
 (`frontend/src/profile/ProfilePage.jsx`) shows the logged-in person's own
 Member record, their Profile, through member-service's `/profile` endpoints,
 reusing those sections and `MemberForm`; without a Member record it offers
-to create one. `/eligible` (`frontend/src/eligible/EligiblePage.jsx`, menu
+to create one. A Guardian's `/profile` lists the Members they look after; each
+opens `/profile/looked-after/:id` (`frontend/src/profile/LookedAfterPage.jsx`),
+that Member's Profile, editable the same way. A Member without a login has no
+email and no Role; Instructors and Admins (on the Member record) and Guardians
+(on that Profile) give them one by email, and Instructors and Admins manage a
+Member's Guardians on the Member record. `/eligible` (`frontend/src/eligible/EligiblePage.jsx`, menu
 item Berettiget) lists the Members of every Club who are Eligible for a Dan
 or Poom on a date the Instructor or Admin picks, from member-service's
 `/eligible`. Admins give a Member a Role (Medlem, Instruktør or Admin) with

@@ -84,14 +84,17 @@ test.each([
   expect(await screen.findByLabelText(label)).toHaveAccessibleDescription(hint);
 });
 
-test.each(['instructor', 'admin'])('the record of a Member without a login shows no email or Role to an %s', async (as) => {
-  server.use(...memberHandlers([...Object.values(members), lea]));
-  renderApp(`/members/${lea.id}`, { as });
+test.each(['instructor', 'admin'])(
+  'the record of a Member without a login shows no email or Role to an %s',
+  async (as) => {
+    server.use(...memberHandlers([...Object.values(members), lea]));
+    renderApp(`/members/${lea.id}`, { as });
 
-  const personal = await screen.findByRole('region', { name: 'Personlige oplysninger' });
-  expect(within(personal).queryByText('E-mail')).not.toBeInTheDocument();
-  expect(within(personal).queryByText('Rolle')).not.toBeInTheDocument();
-});
+    const personal = await screen.findByRole('region', { name: 'Personlige oplysninger' });
+    expect(within(personal).queryByText('E-mail')).not.toBeInTheDocument();
+    expect(within(personal).queryByText('Rolle')).not.toBeInTheDocument();
+  },
+);
 
 test('editing a Member without a login has no email field and sends no email', async () => {
   const requests = [];
@@ -181,4 +184,31 @@ test('an email in use, or a Member who already has a login, says so', async () =
     'Medlemmet har allerede et login, eller e-mailen er i brug.',
   );
   expect(within(login).getByLabelText('E-mail')).toHaveValue('mads@example.com');
+});
+
+test('an Admin who gives a Member a login sees their Role, Medlem', async () => {
+  onGiveLogin((email) => HttpResponse.json({ ...lea, email, role: 'member' }));
+  const { user } = renderApp(`/members/${lea.id}`, { as: 'admin' });
+
+  const login = await screen.findByRole('region', { name: 'Login' });
+  await user.click(within(login).getByRole('button', { name: 'Giv login' }));
+  await user.type(within(login).getByLabelText('E-mail'), 'lea@example.com');
+  await user.click(within(login).getByRole('button', { name: 'Giv login' }));
+
+  await screen.findByRole('status');
+  const personal = screen.getByRole('region', { name: 'Personlige oplysninger' });
+  expect(within(personal).getByText('Rolle')).toBeInTheDocument();
+  expect(within(personal).getByText('Medlem')).toBeInTheDocument();
+});
+
+test('an email member-service finds invalid says so', async () => {
+  onGiveLogin(() => new HttpResponse(null, { status: 400 }));
+  const { user } = renderApp(`/members/${lea.id}`, { as: 'instructor' });
+
+  const login = await screen.findByRole('region', { name: 'Login' });
+  await user.click(within(login).getByRole('button', { name: 'Giv login' }));
+  await user.type(within(login).getByLabelText('E-mail'), 'lea@example.com');
+  await user.click(within(login).getByRole('button', { name: 'Giv login' }));
+
+  expect(await within(login).findByRole('alert')).toHaveTextContent('Indtast en gyldig e-mail-adresse.');
 });

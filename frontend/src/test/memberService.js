@@ -248,6 +248,9 @@ export function visibleTo(caller, member, all = Object.values(members)) {
   return Boolean(own?.clubs.some((club) => member.clubs.some((c) => c.id === club.id)));
 }
 
+// The Members whose Guardian the caller is.
+const lookedAfterBy = (caller, list) => list.filter((m) => m.guardians?.some((g) => g.id === caller.id));
+
 const unauthorised = () => new HttpResponse(null, { status: 401 });
 const notFound = () => new HttpResponse(null, { status: 404 });
 
@@ -271,12 +274,24 @@ export function memberHandlers(list = Object.values(members)) {
       const withRole = caller.roles.includes('admin') && member.email;
       return HttpResponse.json(withRole ? { ...member, role: roleOf(member) } : member);
     }),
-    // The caller's own Member record (member-service v1.2.0), or 404 if they have none.
+    // The caller's own Member record (member-service v1.2.0), or 404 if they have none, with the
+    // Members they are Guardian of, by name (member-service #45).
     http.get(api('/profile'), ({ request }) => {
       const caller = callerOf(request);
       if (!caller) return unauthorised();
       const own = list.find((m) => m.id === caller.id);
-      return own ? HttpResponse.json(own) : notFound();
+      if (!own) return notFound();
+      const lookedAfter = lookedAfterBy(caller, list)
+        .sort((a, b) => a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName))
+        .map(({ id, firstName, lastName }) => ({ id, firstName, lastName }));
+      return HttpResponse.json({ ...own, lookedAfter });
+    }),
+    // The Profile of a Member the caller is Guardian of; 404 for anyone else, Admins included.
+    http.get(api('/profile/looked-after/:id'), ({ request, params }) => {
+      const caller = callerOf(request);
+      if (!caller) return unauthorised();
+      const member = lookedAfterBy(caller, list).find((m) => m.id === params.id);
+      return member ? HttpResponse.json(member) : notFound();
     }),
     http.get(api('/examiners'), ({ request }) => {
       const caller = callerOf(request);

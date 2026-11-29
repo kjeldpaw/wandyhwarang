@@ -108,6 +108,7 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
   }
 
   const member = (id) => `/members/${encodeURIComponent(id)}`;
+  const lookedAfter = (id) => `/profile/looked-after/${encodeURIComponent(id)}`;
 
   // Shapes are member-service's (see its api/*.java). Every write on a Member's Clubs,
   // Graduations or References resolves with the whole updated Member.
@@ -170,7 +171,10 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
         request('DELETE', `${member(memberId)}/reference/${encodeURIComponent(referenceId)}`),
     },
     profile: {
-      /** The caller's own Member record, their Profile: Member (404: they have none yet) */
+      /**
+       * The caller's own Member record, their Profile: Member (404: they have none yet), plus
+       * lookedAfter: {id, firstName, lastName}[] by name, the Members they are Guardian of.
+       */
       get: () => request('GET', '/profile'),
       /** {firstName, lastName, address{street, city, zipCode}, phone?, dateOfBirth?}; no email, no Clubs -> Member */
       update: (body) => request('PUT', '/profile', body),
@@ -179,6 +183,15 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
        * 409: the caller already has a Member record, or another Member has their email.
        */
       create: (body) => request('POST', '/profile', body),
+      /** The Members a Guardian looks after, by Profile; 404 for anyone not their Guardian, Admins included. */
+      lookedAfter: {
+        /** -> Member (no role) */
+        get: (id) => request('GET', lookedAfter(id)),
+        /** Same body as profile.update -> Member */
+        update: (id, body) => request('PUT', lookedAfter(id), body),
+        /** Gives the Member without a login one with `email` -> Member (409: has a login, or email in use) */
+        giveLogin: (id, email) => request('POST', `${lookedAfter(id)}/login`, { email }),
+      },
     },
     clubs: {
       /** All Clubs: Club[] {id, name, address{street, city, zipCode}} */

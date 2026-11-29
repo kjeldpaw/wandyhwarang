@@ -158,10 +158,14 @@ export default function MemberForm({
       {field('city', t('members.form.city'), { input: { autoComplete: 'address-level2' } })}
       {field('phone', t('members.form.optional', { field: t('members.fields.phone') }), { input: { type: 'tel' } })}
       {!(emailReadOnly && !values.email) &&
-        field('email', emailOptional ? t('members.form.optional', { field: t('members.fields.email') }) : t('members.fields.email'), {
-          input: { type: 'email', readOnly: emailReadOnly },
-          hint: emailHint,
-        })}
+        field(
+          'email',
+          emailOptional ? t('members.form.optional', { field: t('members.fields.email') }) : t('members.fields.email'),
+          {
+            input: { type: 'email', readOnly: emailReadOnly },
+            hint: emailHint,
+          },
+        )}
       {field('dateOfBirth', t('members.form.optional', { field: t('members.fields.dateOfBirth') }), {
         input: { type: 'date' },
       })}
@@ -194,28 +198,28 @@ export default function MemberForm({
 function RoleSelect({ value, onChange, disabled, hint, idPrefix }) {
   const { t } = useTranslation();
   return (
-        <p className="form-group">
-          <label>
-            {t('members.fields.role')}{' '}
-            <select
-              name="role"
-              value={value}
-              onChange={onChange}
-              disabled={disabled}
-              aria-describedby={hint ? `${idPrefix}-role-hint` : undefined}
-            >
-              {ROLES.map((name) => (
-                <option key={name} value={name}>
-                  {t(`roles.${name}`)}
-                </option>
-              ))}
-            </select>
-          </label>{' '}
-          {hint && (
-            <span id={`${idPrefix}-role-hint`} className="field-hint">
-              {hint}
-            </span>
-          )}
-        </p>
+    <p className="form-group">
+      <label>
+        {t('members.fields.role')}{' '}
+        <select
+          name="role"
+          value={value}
+          onChange={onChange}
+          disabled={disabled}
+          aria-describedby={hint ? `${idPrefix}-role-hint` : undefined}
+        >
+          {ROLES.map((name) => (
+            <option key={name} value={name}>
+              {t(`roles.${name}`)}
+            </option>
+          ))}
+        </select>
+      </label>{' '}
+      {hint && (
+        <span id={`${idPrefix}-role-hint`} className="field-hint">
+          {hint}
+        </span>
+      )}
+    </p>
   );
 }

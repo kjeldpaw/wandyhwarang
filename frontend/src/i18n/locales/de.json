@@ -166,7 +166,12 @@
     "createIntro": "Dein Profil ist noch nicht eingerichtet. Fülle deine Angaben aus und wähle die Vereine, in denen du trainierst.",
     "create": "Profil erstellen",
     "conflict": "Du hast bereits ein Profil, oder jemand anderes hat deine E-Mail. Wende dich an einen Admin.",
-    "skip": "Überspringen"
+    "skip": "Überspringen",
+    "lookedAfter": {
+      "title": "Mitglieder, die ich betreue",
+      "back": "Zurück zu meinem Profil",
+      "emailHint": "Wende dich an einen Admin, um die E-Mail des Mitglieds zu ändern."
+    }
   },
   "notFound": {
     "title": "Nicht gefunden",

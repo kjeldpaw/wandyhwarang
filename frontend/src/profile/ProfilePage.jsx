@@ -12,6 +12,7 @@ import ClubsSection from '../members/detail/ClubsSection';
 import GraduationsSection from '../members/detail/GraduationsSection';
 import PersonalDetailsSection from '../members/detail/PersonalDetailsSection';
 import ReferencesSection from '../members/detail/ReferencesSection';
+import Section from '../members/detail/Section';
 import EditPersonalDetails from '../members/EditPersonalDetails';
 import MemberForm, { profileDetailsOf } from '../members/MemberForm';
 import { fullName } from '../members/member';
@@ -22,14 +23,13 @@ import '../styles/MemberDetail.css';
  * their personal details, but not their email. Clubs, Graduations and References are
  * read-only here for every role; Instructors and Admins change their own on /members/:id. Someone
  * who logs in without a Member record (member-service answers 404) creates their Profile here.
+ * A Guardian also sees the Members they look after, each linking to that Member's Profile
+ * (LookedAfterPage).
  */
-const PROFILE_EDIT = 'profile:edit';
-
 export default function ProfilePage() {
   const { t } = useTranslation();
   const { data: profile, error, loading, setData: setProfile } = useApiData((api) => api.profile.get(), []);
-  // Edited details kept across a login (see MemberForm's draftKey) reopen the edit form.
-  const [editing, setEditing] = useState(() => Boolean(readDraft(PROFILE_EDIT)));
+  const api = useApi();
 
   if (loading)
     return (
@@ -40,15 +40,62 @@ export default function ProfilePage() {
   if (error?.kind === ERROR_KINDS.notFound) return <CreateProfile onCreated={setProfile} />;
   if (error) return <ApiErrorMessage error={error} />;
 
+  return (
+    <ProfileView
+      profile={profile}
+      // A write's answer carries no lookedAfter: keep the list loaded with the Profile.
+      onChange={(saved) => setProfile({ ...saved, lookedAfter: profile.lookedAfter })}
+      update={(details) => api.profile.update(details)}
+      draftKey="profile:edit"
+      emailHint={t('profile.emailHint')}
+    >
+      <LookedAfterSection members={profile.lookedAfter ?? []} />
+    </ProfileView>
+  );
+}
+
+function LookedAfterSection({ members }) {
+  const { t } = useTranslation();
+  if (members.length === 0) return null;
+  return (
+    <Section title={t('profile.lookedAfter.title')}>
+      <ul className="item-list">
+        {members.map((member) => (
+          <li key={member.id}>
+            <Link to={`/profile/looked-after/${member.id}`}>{fullName(member)}</Link>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+/**
+ * A Profile, the person's own or one they look after: personal details they edit, but not the
+ * email, and read-only Clubs, Graduations and References. `update(details)` saves the personal
+ * details (without email) and resolves with the saved Profile, which goes to `onChange`.
+ * `draftKey` is MemberForm's; `before` goes under the heading, `children` after the details.
+ */
+export function ProfileView({ profile, onChange, update, draftKey, emailHint, before, children }) {
+  const { t } = useTranslation();
+  // Edited details kept across a login (see MemberForm's draftKey) reopen the edit form.
+  const [editing, setEditing] = useState(() => Boolean(readDraft(draftKey)));
+
   if (editing)
     return (
-      <EditProfile
-        profile={profile}
-        onSaved={(saved) => {
-          setProfile(saved);
+      <EditPersonalDetails
+        member={profile}
+        emailHint={emailHint}
+        draftKey={draftKey}
+        save={async (values) => {
+          onChange(await update(profileDetailsOf(values)));
           setEditing(false);
         }}
-        onCancel={() => setEditing(false)}
+        cancel={
+          <button type="button" className="btn btn-secondary" onClick={() => setEditing(false)}>
+            {t('app.cancel')}
+          </button>
+        }
       />
     );
 
@@ -60,30 +107,14 @@ export default function ProfilePage() {
   return (
     <article className="card member-detail">
       <h2>{fullName(profile)}</h2>
+      {before}
       <PersonalDetailsSection member={profile} editAction={edit} />
+      {children}
       {/* Read-only for every role: Instructors and Admins change their own on /members/:id. */}
       <ClubsSection member={profile} readOnly />
       <GraduationsSection member={profile} readOnly />
       <ReferencesSection member={profile} readOnly />
     </article>
-  );
-}
-
-function EditProfile({ profile, onSaved, onCancel }) {
-  const { t } = useTranslation();
-  const api = useApi();
-  return (
-    <EditPersonalDetails
-      member={profile}
-      emailHint={t('profile.emailHint')}
-      draftKey={PROFILE_EDIT}
-      save={async (values) => onSaved(await api.profile.update(profileDetailsOf(values)))}
-      cancel={
-        <button type="button" className="btn btn-secondary" onClick={onCancel}>
-          {t('app.cancel')}
-        </button>
-      }
-    />
   );
 }
 

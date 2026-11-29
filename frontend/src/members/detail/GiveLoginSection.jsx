@@ -47,7 +47,10 @@ export default function GiveLoginSection({ member, give, onChange }) {
             setOpen(false);
           }}
         >
-          <ApiErrorMessage error={error} messages={{ conflict: t('members.login.conflict') }} />
+          <ApiErrorMessage
+            error={error}
+            messages={{ conflict: t('members.login.conflict'), validation: t('members.form.invalidEmail') }}
+          />
         </EmailForm>
       ) : (
         <button type="button" className="btn-secondary" onClick={() => setOpen(true)}>

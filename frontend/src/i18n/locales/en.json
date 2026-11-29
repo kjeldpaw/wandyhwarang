@@ -166,7 +166,12 @@
     "createIntro": "Your Profile isn’t set up yet. Fill in your details and choose the Clubs you train in.",
     "create": "Create Profile",
     "conflict": "You already have a Profile, or someone else has your email. Contact an Admin.",
-    "skip": "Skip"
+    "skip": "Skip",
+    "lookedAfter": {
+      "title": "Members I look after",
+      "back": "Back to my Profile",
+      "emailHint": "Contact an Admin to change the Member’s email."
+    }
   },
   "notFound": {
     "title": "Not found",
