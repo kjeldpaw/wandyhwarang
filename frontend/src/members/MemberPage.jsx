@@ -10,6 +10,7 @@ import NotFound from '../NotFound';
 import ClubsSection from './detail/ClubsSection';
 import DeleteMember from './detail/DeleteMember';
 import GiveLoginSection from './detail/GiveLoginSection';
+import GuardiansSection from './detail/GuardiansSection';
 import GraduationsSection from './detail/GraduationsSection';
 import PersonalDetailsSection from './detail/PersonalDetailsSection';
 import ReferencesSection from './detail/ReferencesSection';
@@ -65,6 +66,7 @@ export default function MemberPage() {
         <GiveLoginSection member={member} give={(email) => api.members.giveLogin(member.id, email)} onChange={onChange} />
       )}
       <ClubsSection member={member} onChange={onChange} />
+      <GuardiansSection member={member} onChange={onChange} />
       <GraduationsSection member={member} onChange={onChange} />
       <ReferencesSection member={member} onChange={onChange} />
     </article>

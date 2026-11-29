@@ -133,6 +133,16 @@
       "give": "Give login",
       "given": "{{name}} now has a login. An email to set a password has been sent to {{email}}.",
       "conflict": "The Member already has a login, or the email is in use."
+    },
+    "guardians": {
+      "title": "Guardians",
+      "none": "No Guardians.",
+      "email": "Guardian’s email",
+      "add": "Add Guardian",
+      "remove": "Remove",
+      "removeOne": "Remove {{name}} as Guardian",
+      "notFound": "No Member has this email.",
+      "self": "A Member can’t be their own Guardian."
     }
   },
   "eligible": {

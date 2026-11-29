@@ -133,6 +133,16 @@
       "give": "Login geben",
       "given": "{{name}} hat jetzt ein Login. Eine E-Mail zum Festlegen des Passworts wurde an {{email}} gesendet.",
       "conflict": "Das Mitglied hat bereits ein Login, oder die E-Mail wird schon verwendet."
+    },
+    "guardians": {
+      "title": "Betreuer",
+      "none": "Keine Betreuer.",
+      "email": "E-Mail des Betreuers",
+      "add": "Betreuer hinzufügen",
+      "remove": "Entfernen",
+      "removeOne": "{{name}} als Betreuer entfernen",
+      "notFound": "Kein Mitglied hat diese E-Mail.",
+      "self": "Ein Mitglied kann nicht sein eigener Betreuer sein."
     }
   },
   "eligible": {
