@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { config } from '../config';
+import { byName } from '../members/member';
 import { people } from './keycloak';
 
 /*
@@ -282,7 +283,7 @@ export function memberHandlers(list = Object.values(members)) {
       const own = list.find((m) => m.id === caller.id);
       if (!own) return notFound();
       const lookedAfter = lookedAfterBy(caller, list)
-        .sort((a, b) => a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName))
+        .sort(byName)
         .map(({ id, firstName, lastName }) => ({ id, firstName, lastName }));
       return HttpResponse.json({ ...own, lookedAfter });
     }),

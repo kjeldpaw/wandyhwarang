@@ -76,6 +76,31 @@ test('a Guardian edits the Profile of a Member they look after, which sends no e
   ]);
 });
 
+test('a Guardian who edits their own Profile still sees the Members they look after', async () => {
+  withLea();
+  // member-service answers a Profile update with the Members the caller looks after, as GET does.
+  server.use(
+    http.put(api('/profile'), async ({ request }) =>
+      HttpResponse.json({
+        ...members.mads,
+        ...(await request.json()),
+        lookedAfter: [{ id: lea.id, firstName: lea.firstName, lastName: lea.lastName }],
+      }),
+    ),
+  );
+  const { user } = renderApp('/profile', { as: 'member' });
+
+  await user.click(await screen.findByRole('button', { name: 'Rediger' }));
+  await user.clear(screen.getByLabelText('Telefon (valgfri)'));
+  await user.type(screen.getByLabelText('Telefon (valgfri)'), '11223344');
+  await user.click(screen.getByRole('button', { name: 'Gem' }));
+
+  const personal = await screen.findByRole('region', { name: 'Personlige oplysninger' });
+  expect(within(personal).getByText('11223344')).toBeInTheDocument();
+  const region = screen.getByRole('region', { name: 'Medlemmer jeg er værge for' });
+  expect(within(region).getByRole('link', { name: 'Lea Lund' })).toHaveAttribute('href', leaProfile);
+});
+
 test('a Guardian gives a Member they look after their own login', async () => {
   withLea();
   const requests = [];

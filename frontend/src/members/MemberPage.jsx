@@ -62,6 +62,7 @@ export default function MemberPage() {
       )}
       <DeleteMember member={member} />
       <PersonalDetailsSection member={member} onChange={onChange} />
+      {/* Gated here, not in GiveLoginSection: a Guardian gives a login too, on LookedAfterPage. */}
       {isInstructor && (
         <GiveLoginSection member={member} give={(email) => api.members.giveLogin(member.id, email)} onChange={onChange} />
       )}

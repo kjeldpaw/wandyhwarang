@@ -5,8 +5,8 @@ import { useFormatDate } from '../../i18n/formatDate';
 import Section from './Section';
 
 /**
- * Name is the page heading; this shows address, phone, email (if they have a login), date of birth and, when
- * member-service sends it (to Admins only), the Member's Role.
+ * Name is the page heading; this shows address, phone, email (if they have a login), date of
+ * birth and, when member-service sends it (to Admins only), the Member's Role.
  * `editAction` replaces the Edit link Instructors and Admins get to /members/:id/edit, e.g.
  * with the Profile's own Edit button.
  */

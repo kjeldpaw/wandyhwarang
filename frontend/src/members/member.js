@@ -20,3 +20,12 @@ export function graduationHistory(member) {
   }
   return history;
 }
+
+// Close to what member-service's @Email accepts: something@something, no spaces, a dot in the domain.
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Problems with an email as a translation key, or undefined; blank is fine only if `optional`. */
+export function emailProblem(email, { optional = false } = {}) {
+  if (!email.trim()) return optional ? undefined : 'members.form.required';
+  return EMAIL.test(email.trim()) ? undefined : 'members.form.invalidEmail';
+}

@@ -176,10 +176,14 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
        * lookedAfter: {id, firstName, lastName}[] by name, the Members they are Guardian of.
        */
       get: () => request('GET', '/profile'),
-      /** {firstName, lastName, address{street, city, zipCode}, phone?, dateOfBirth?}; no email, no Clubs -> Member */
+      /**
+       * {firstName, lastName, address{street, city, zipCode}, phone?, dateOfBirth?}; no email, no
+       * Clubs -> the Profile, with lookedAfter as get has it
+       */
       update: (body) => request('PUT', '/profile', body),
       /**
-       * Same plus clubIds[] (at least one, any Club) -> Member. The id and email come from the token.
+       * Same plus clubIds[] (at least one, any Club) -> the Profile, with lookedAfter as get has it.
+       * The id and email come from the token.
        * 409: the caller already has a Member record, or another Member has their email.
        */
       create: (body) => request('POST', '/profile', body),

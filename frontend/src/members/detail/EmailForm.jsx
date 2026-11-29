@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { emailProblem } from '../MemberForm';
+import { emailProblem } from '../member';
 
 /**
  * A one-field form for an email, checked like MemberForm's before `onSubmit(email)` gets it

@@ -6,7 +6,7 @@ import { ERROR_KINDS } from '../api/client';
 import { useApiData } from '../api/useApiData';
 import GiveLoginSection from '../members/detail/GiveLoginSection';
 import NotFound from '../NotFound';
-import { ProfileView } from './ProfilePage';
+import ProfileView from './ProfileView';
 
 /**
  * /profile/looked-after/:id: the Profile of a Member the logged-in person is Guardian of, which
@@ -41,7 +41,7 @@ export default function LookedAfterPage() {
       update={(details) => api.profile.lookedAfter.update(id, details)}
       draftKey={`profile:looked-after:${id}:edit`}
       emailHint={t('profile.lookedAfter.emailHint')}
-      before={
+      backLink={
         <p className="page-actions">
           <Link to="/profile" className="btn btn-secondary">
             {t('profile.lookedAfter.back')}

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useApi } from '../../api/ApiProvider';
 import ApiErrorMessage from '../../api/ApiErrorMessage';
@@ -21,6 +22,10 @@ function ManageGuardians({ member, onChange }) {
   const { t } = useTranslation();
   const api = useApi();
   const { busy, error, run } = useWrite();
+  // member-service answers 400 both to the Member's own email and to an email its check finds
+  // invalid, with no way to tell them apart, so the email tried tells which it was.
+  const [tried, setTried] = useState('');
+  const own = Boolean(member.email) && tried.toLowerCase() === member.email.toLowerCase();
   const guardians = [...(member.guardians ?? [])].sort(byName);
 
   const write = (call) => run(async () => onChange(await call()));
@@ -55,11 +60,17 @@ function ManageGuardians({ member, onChange }) {
         label={t('members.guardians.email')}
         submitLabel={t('members.guardians.add')}
         busy={busy}
-        onSubmit={(email) => write(() => api.members.addGuardian(member.id, email))}
+        onSubmit={(email) => {
+          setTried(email);
+          return write(() => api.members.addGuardian(member.id, email));
+        }}
       >
         <ApiErrorMessage
           error={error}
-          messages={{ notFound: t('members.guardians.notFound'), validation: t('members.guardians.self') }}
+          messages={{
+            notFound: t('members.guardians.notFound'),
+            validation: t(own ? 'members.guardians.self' : 'members.form.invalidEmail'),
+          }}
         />
       </EmailForm>
     </Section>

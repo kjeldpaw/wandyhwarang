@@ -29,11 +29,10 @@ function NewMember() {
 
   const create = (values) =>
     run(async () => {
-      const details = personalDetailsOf(values);
-      // Only Admins give a Role, and only to a Member with a login (an email); member-service
-      // makes everyone else's new Members with a login plain Members.
-      const role = isAdmin && details.email ? { role: values.role } : {};
-      const member = await api.members.create({ ...details, clubIds: values.clubIds, ...role });
+      // MemberForm gives a Role only through an Admin's Role select, and only with an email;
+      // member-service makes every other new Member with a login a plain Member.
+      const role = values.role ? { role: values.role } : {};
+      const member = await api.members.create({ ...personalDetailsOf(values), clubIds: values.clubIds, ...role });
       // The Member's page says the Member was created, and where the setup email went.
       navigate(`/members/${member.id}`, { state: { created: { id: member.id, email: member.email } } });
     });
@@ -50,7 +49,7 @@ function NewMember() {
       {clubs && (
         <MemberForm
           clubs={clubs}
-          emailOptional
+          emailMode="optional"
           emailHint={t('members.form.noEmailHint')}
           role={isAdmin ? {} : undefined}
           draftKey="member:new"

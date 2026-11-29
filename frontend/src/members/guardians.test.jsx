@@ -13,9 +13,10 @@ const guardianItems = (region) =>
     .queryAllByRole('listitem')
     .map((item) => item.textContent);
 
-// Serves Lea and records the Guardian writes, answering each with Lea updated like member-service would.
-function onGuardianWrites(respond) {
-  let current = lea;
+// Serves Lea (or `member`, a Lea of another kind) and records the Guardian writes, answering each
+// with her updated like member-service would.
+function onGuardianWrites(respond, { member = lea } = {}) {
+  let current = member;
   const writes = [];
   const all = () => [...Object.values(members), current];
   server.use(
@@ -108,14 +109,26 @@ test('an email no Member has says so', async () => {
 });
 
 test('a Member can’t be their own Guardian', async () => {
-  onGuardianWrites(() => new HttpResponse(null, { status: 400 }));
+  onGuardianWrites(() => new HttpResponse(null, { status: 400 }), { member: { ...lea, email: 'lea@example.com' } });
   const { user } = renderApp(`/members/${lea.id}`, { as: 'instructor' });
 
   const region = await guardians();
-  await user.type(within(region).getByLabelText('Værgens e-mail'), 'lea@example.com');
+  await user.type(within(region).getByLabelText('Værgens e-mail'), 'Lea@Example.com');
   await user.click(within(region).getByRole('button', { name: 'Tilføj værge' }));
 
   expect(await within(region).findByRole('alert')).toHaveTextContent('Et medlem kan ikke være sin egen værge.');
+});
+
+test('an email member-service finds invalid says so', async () => {
+  // member-service's @Email check, which the form's is only close to, answers 400 with a violation report.
+  onGuardianWrites(() => HttpResponse.json({ title: 'Constraint Violation', status: 400 }, { status: 400 }));
+  const { user } = renderApp(`/members/${lea.id}`, { as: 'instructor' });
+
+  const region = await guardians();
+  await user.type(within(region).getByLabelText('Værgens e-mail'), 'ole@example.com');
+  await user.click(within(region).getByRole('button', { name: 'Tilføj værge' }));
+
+  expect(await within(region).findByRole('alert')).toHaveTextContent('Indtast en gyldig e-mail-adresse.');
 });
 
 test('a plain Member sees no Guardians section on a Member record', async () => {

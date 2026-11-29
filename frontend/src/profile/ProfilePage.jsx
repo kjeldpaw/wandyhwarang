@@ -1,22 +1,16 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useApi } from '../api/ApiProvider';
-import { readDraft } from '../api/drafts';
 import ApiErrorMessage from '../api/ApiErrorMessage';
 import { ERROR_KINDS } from '../api/client';
 import { useApiData } from '../api/useApiData';
 import { useWrite } from '../api/useWrite';
 import { useSession } from '../auth/useSession';
-import ClubsSection from '../members/detail/ClubsSection';
-import GraduationsSection from '../members/detail/GraduationsSection';
-import PersonalDetailsSection from '../members/detail/PersonalDetailsSection';
-import ReferencesSection from '../members/detail/ReferencesSection';
 import Section from '../members/detail/Section';
-import EditPersonalDetails from '../members/EditPersonalDetails';
 import MemberForm, { profileDetailsOf } from '../members/MemberForm';
 import { fullName } from '../members/member';
 import '../styles/MemberDetail.css';
+import ProfileView from './ProfileView';
 
 /**
  * /profile: the logged-in person's own Member record, their Profile. They view it and edit
@@ -43,8 +37,8 @@ export default function ProfilePage() {
   return (
     <ProfileView
       profile={profile}
-      // A write's answer carries no lookedAfter: keep the list loaded with the Profile.
-      onChange={(saved) => setProfile({ ...saved, lookedAfter: profile.lookedAfter })}
+      // member-service answers a Profile update with lookedAfter, as it does GET.
+      onChange={setProfile}
       update={(details) => api.profile.update(details)}
       draftKey="profile:edit"
       emailHint={t('profile.emailHint')}
@@ -67,54 +61,6 @@ function LookedAfterSection({ members }) {
         ))}
       </ul>
     </Section>
-  );
-}
-
-/**
- * A Profile, the person's own or one they look after: personal details they edit, but not the
- * email, and read-only Clubs, Graduations and References. `update(details)` saves the personal
- * details (without email) and resolves with the saved Profile, which goes to `onChange`.
- * `draftKey` is MemberForm's; `before` goes under the heading, `children` after the details.
- */
-export function ProfileView({ profile, onChange, update, draftKey, emailHint, before, children }) {
-  const { t } = useTranslation();
-  // Edited details kept across a login (see MemberForm's draftKey) reopen the edit form.
-  const [editing, setEditing] = useState(() => Boolean(readDraft(draftKey)));
-
-  if (editing)
-    return (
-      <EditPersonalDetails
-        member={profile}
-        emailHint={emailHint}
-        draftKey={draftKey}
-        save={async (values) => {
-          onChange(await update(profileDetailsOf(values)));
-          setEditing(false);
-        }}
-        cancel={
-          <button type="button" className="btn btn-secondary" onClick={() => setEditing(false)}>
-            {t('app.cancel')}
-          </button>
-        }
-      />
-    );
-
-  const edit = (
-    <button type="button" className="btn btn-secondary" onClick={() => setEditing(true)}>
-      {t('members.form.edit')}
-    </button>
-  );
-  return (
-    <article className="card member-detail">
-      <h2>{fullName(profile)}</h2>
-      {before}
-      <PersonalDetailsSection member={profile} editAction={edit} />
-      {children}
-      {/* Read-only for every role: Instructors and Admins change their own on /members/:id. */}
-      <ClubsSection member={profile} readOnly />
-      <GraduationsSection member={profile} readOnly />
-      <ReferencesSection member={profile} readOnly />
-    </article>
   );
 }
 
@@ -144,7 +90,7 @@ function CreateProfile({ onCreated }) {
         <MemberForm
           initial={fromLogin}
           clubs={clubs}
-          emailReadOnly
+          emailMode="readOnly"
           emailHint={t('profile.emailHint')}
           draftKey="profile:new"
           submitLabel={t('profile.create')}
