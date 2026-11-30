@@ -41,7 +41,7 @@ test("an Instructor sees a Member's full record", async () => {
   ]);
 
   const references = region('Referencer');
-  expect(valueOf(references, 'Wandy Wha Rang')).toBe('DK-1234');
+  expect(valueOf(references, 'Wandy Hwa Rang')).toBe('DK-1234');
   expect(valueOf(references, 'Kukkiwon')).toBe('05123456');
 });
 

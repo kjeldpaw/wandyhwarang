@@ -8,7 +8,7 @@
  *   clearDraft(key)         once the write is done, or the values are back on the form
  *   clearDrafts()           on logout
  */
-const PREFIX = 'wandywharang.draft:';
+const PREFIX = 'wandyhwarang.draft:';
 
 export function saveDraft(key, values) {
   sessionStorage.setItem(PREFIX + key, JSON.stringify(values));

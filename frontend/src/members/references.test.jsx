@@ -52,7 +52,7 @@ test('a Reference needs a number before it is sent', async () => {
   const { user } = await openMember(kim);
 
   await user.click(within(references()).getByRole('button', { name: 'Tilføj reference' }));
-  expect(within(references()).getByLabelText('Type')).toHaveDisplayValue('Wandy Wha Rang');
+  expect(within(references()).getByLabelText('Type')).toHaveDisplayValue('Wandy Hwa Rang');
   await user.type(within(references()).getByLabelText('Nummer'), '   ');
   await user.click(within(references()).getByRole('button', { name: 'Gem' }));
 
@@ -84,7 +84,7 @@ test('an Instructor edits the number of a Reference', async () => {
   );
   const { user } = await openMember(mads);
 
-  await user.click(within(references()).getByRole('button', { name: 'Rediger Wandy Wha Rang' }));
+  await user.click(within(references()).getByRole('button', { name: 'Rediger Wandy Hwa Rang' }));
   const number = within(references()).getByLabelText('Nummer');
   expect(number).toHaveValue('DK-1234');
   await user.clear(number);
@@ -115,9 +115,9 @@ test('an Instructor removes a Reference after confirming', async () => {
   await user.click(within(references()).getByRole('button', { name: 'Fjern Kukkiwon' }));
   await user.click(within(references()).getByRole('button', { name: 'Ja, fjern' }));
 
-  await within(references()).findByRole('button', { name: 'Fjern Wandy Wha Rang' });
+  await within(references()).findByRole('button', { name: 'Fjern Wandy Hwa Rang' });
   expect(within(references()).queryByText('05123456')).not.toBeInTheDocument();
-  expect(valueOf('Wandy Wha Rang')).toBe('DK-1234');
+  expect(valueOf('Wandy Hwa Rang')).toBe('DK-1234');
   expect(removed).toBe(1);
 });
 
@@ -128,7 +128,7 @@ test('a failed Reference change shows a translated error and keeps the form', as
   );
   const { user } = await openMember(mads);
 
-  await user.click(within(references()).getByRole('button', { name: 'Rediger Wandy Wha Rang' }));
+  await user.click(within(references()).getByRole('button', { name: 'Rediger Wandy Hwa Rang' }));
   await user.type(within(references()).getByLabelText('Nummer'), '9');
   await user.click(within(references()).getByRole('button', { name: 'Gem' }));
 
@@ -146,7 +146,7 @@ test('an Admin can manage References too', async () => {
 test('a plain Member sees their References read-only', async () => {
   await openMember(members.mads, 'member');
 
-  expect(valueOf('Wandy Wha Rang')).toBe('DK-1234');
+  expect(valueOf('Wandy Hwa Rang')).toBe('DK-1234');
   expect(valueOf('Kukkiwon')).toBe('05123456');
   expect(within(references()).queryAllByRole('button')).toEqual([]);
 });

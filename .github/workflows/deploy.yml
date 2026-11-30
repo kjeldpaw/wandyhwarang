@@ -1,4 +1,4 @@
-# Builds the frontend and uploads it to one.com (https://wandywharang.dk) when
+# Builds the frontend and uploads it to one.com (https://wandyhwarang.dk) when
 # a release tag such as v1.0.0 is pushed. See "Deploy" in AGENTS.md.
 name: Deploy
 
