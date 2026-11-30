@@ -153,10 +153,13 @@ test('the Examiner picker shows only names, waits for 2 letters and allows sever
   expect(within(form).getByText('Skriv mindst 2 bogstaver.')).toBeInTheDocument();
   await user.type(within(form).getByLabelText('Søg eksaminator'), 'n');
   const results = await within(form).findByRole('list', { name: 'Søgeresultater' });
-  // "an" matches Anne Admin and Ole Hansen: names only, no Club, email or address.
+  // "an" matches Anne Admin and Ole Hansen, and External Examiners Jonas Andersen and Hana Park:
+  // names only, no Club, email or address.
   expect(within(results).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
     'Anne Admin',
+    'Jonas Andersen (Ekstern)',
     'Ole Hansen',
+    'Hana Park (Kukkiwon)',
   ]);
   expect(searches).toContain('an');
   expect(searches.every((q) => q.trim().length >= 2)).toBe(true);

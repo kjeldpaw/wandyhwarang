@@ -94,7 +94,8 @@
       "noExaminersFound": "Keine Prüfer gefunden.",
       "dateRequired": "Bitte ein Datum wählen.",
       "beltRequired": "Bitte einen Gürtel wählen.",
-      "examinerRequired": "Bitte mindestens einen Prüfer wählen."
+      "examinerRequired": "Bitte mindestens einen Prüfer wählen.",
+      "external": "Extern"
     },
     "references": {
       "add": "Referenz hinzufügen",

@@ -94,7 +94,8 @@
       "noExaminersFound": "Ingen eksaminatorer fundet.",
       "dateRequired": "Vælg en dato.",
       "beltRequired": "Vælg et bælte.",
-      "examinerRequired": "Vælg mindst én eksaminator."
+      "examinerRequired": "Vælg mindst én eksaminator.",
+      "external": "Ekstern"
     },
     "references": {
       "add": "Tilføj reference",

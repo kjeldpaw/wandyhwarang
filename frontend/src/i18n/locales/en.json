@@ -94,7 +94,8 @@
       "noExaminersFound": "No Examiners found.",
       "dateRequired": "Choose a date.",
       "beltRequired": "Choose a Belt.",
-      "examinerRequired": "Choose at least one Examiner."
+      "examinerRequired": "Choose at least one Examiner.",
+      "external": "External"
     },
     "references": {
       "add": "Add reference",

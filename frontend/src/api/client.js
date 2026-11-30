@@ -226,7 +226,10 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
       remove: (id) => request('DELETE', externalExaminer(id)),
     },
     examiners: {
-      /** Instructor/Admin: Members of any Club matching `text` (>= 2 chars, max 20): {id, firstName, lastName}[] */
+      /**
+       * Instructor/Admin: Members of any Club and External Examiners matching `text` (>= 2 chars, max 20
+       * in all): {id, firstName, lastName, external, affiliation|null}[]
+       */
       search: (text) => request('GET', `/examiners?${new URLSearchParams({ q: text })}`),
     },
   };

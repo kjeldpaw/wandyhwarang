@@ -76,10 +76,15 @@ export const belts = Object.fromEntries(
   }),
 );
 
-// An Examiner as member-service shows one on a Graduation or in the Examiner search.
-export const examinerOf = ({ id, firstName, lastName }) => ({ id, firstName, lastName });
+// An Examiner as member-service shows one on a Graduation or in the Examiner search (member-service
+// #59): a Member, or an External Examiner (a fixture with an `affiliation` field, see externalExaminers).
+export const examinerOf = ({ id, firstName, lastName, ...rest }) => {
+  const external = 'affiliation' in rest;
+  return { id, firstName, lastName, external, affiliation: external ? rest.affiliation : null };
+};
 
-// A Graduation history, latest first: graduations({ date, belt, graduatedBy }, …older).
+// A Graduation history, latest first: graduations({ date, belt, graduatedBy }, …older), where
+// graduatedBy holds Members and External Examiners.
 // Ids are derived from the date and Belt, so tests can rebuild them.
 export function graduations(...entries) {
   return entries.reduceRight(
@@ -292,8 +297,9 @@ const notFound = () => new HttpResponse(null, { status: 404 });
 /**
  * Read handlers over a set of Members (default: all fixtures). A test can serve its own:
  *   server.use(...memberHandlers([members.mads, { ...members.kim, phone: '87654321' }]))
+ * The Examiner search also finds `externals` (default: all External Examiners).
  */
-export function memberHandlers(list = Object.values(members)) {
+export function memberHandlers(list = Object.values(members), externals = Object.values(externalExaminers)) {
   return [
     http.get(api('/members'), ({ request }) => {
       const caller = callerOf(request);
@@ -337,7 +343,7 @@ export function memberHandlers(list = Object.values(members)) {
       const q = new URL(request.url).searchParams.get('q')?.trim().toLowerCase() ?? '';
       if (q.length < 2) return HttpResponse.json({ message: 'Query q must be at least 2 characters' }, { status: 400 });
       return HttpResponse.json(
-        list
+        [...list, ...externals]
           .filter((m) => `${m.firstName} ${m.lastName}`.toLowerCase().includes(q))
           .sort((a, b) => a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName))
           .slice(0, 20)

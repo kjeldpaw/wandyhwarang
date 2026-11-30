@@ -2,16 +2,17 @@ import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useApi } from '../../api/ApiProvider';
 import ApiErrorMessage from '../../api/ApiErrorMessage';
-import { byName, fullName } from '../member';
+import { byName, examinerName } from '../member';
 
 // member-service answers 400 to a shorter query, so the picker waits for this many characters.
 const MIN_QUERY = 2;
 const DEBOUNCE_MS = 250;
 
 /**
- * Picks one or more Examiners, from any Club, by searching member-service's Examiner lookup
- * by name. It only ever shows names. `value` and `onChange` hold the chosen Examiners
- * ({id, firstName, lastName}[]).
+ * Picks one or more Examiners, Members of any Club or External Examiners, by searching
+ * member-service's Examiner lookup by name. It only ever shows names, and an External Examiner's
+ * affiliation. `value` and `onChange` hold the chosen Examiners
+ * ({id, firstName, lastName, external, affiliation}[]).
  */
 export default function ExaminerPicker({ value, onChange, invalid, describedBy }) {
   const { t } = useTranslation();
@@ -43,7 +44,8 @@ export default function ExaminerPicker({ value, onChange, invalid, describedBy }
   const results = search.results?.filter((examiner) => !chosen.has(examiner.id));
 
   const add = (examiner) => {
-    onChange([...value, { id: examiner.id, firstName: examiner.firstName, lastName: examiner.lastName }]);
+    const { id, firstName, lastName, external, affiliation } = examiner;
+    onChange([...value, { id, firstName, lastName, external, affiliation }]);
     setQuery('');
   };
   const remove = (examiner) => onChange(value.filter((other) => other.id !== examiner.id));
@@ -57,9 +59,9 @@ export default function ExaminerPicker({ value, onChange, invalid, describedBy }
         <ul aria-label={t('members.graduation.chosenExaminers')} className="chips">
           {[...value].sort(byName).map((examiner) => (
             <li key={examiner.id}>
-              {fullName(examiner)}{' '}
+              {examinerName(examiner, t)}{' '}
               <button type="button" className="chip-remove" onClick={() => remove(examiner)}>
-                {t('members.graduation.removeExaminer', { name: fullName(examiner) })}
+                {t('members.graduation.removeExaminer', { name: examinerName(examiner, t) })}
               </button>
             </li>
           ))}
@@ -83,7 +85,7 @@ export default function ExaminerPicker({ value, onChange, invalid, describedBy }
             {results.map((examiner) => (
               <li key={examiner.id}>
                 <button type="button" className="search-result" onClick={() => add(examiner)}>
-                  {fullName(examiner)}
+                  {examinerName(examiner, t)}
                 </button>
               </li>
             ))}

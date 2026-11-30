@@ -8,13 +8,14 @@ import { beltName } from '../../belts/belt';
 import BeltBadge from '../../belts/BeltBadge';
 import BeltName from '../../belts/BeltName';
 import { useFormatDate } from '../../i18n/formatDate';
-import { byName, currentBelt, fullName, graduationHistory } from '../member';
+import { byName, currentBelt, examinerName, graduationHistory } from '../member';
 import ConfirmPanel from './ConfirmPanel';
 import GraduationForm from './GraduationForm';
 import Section from './Section';
 
 /**
- * The current Belt and the Graduation history, latest first, with the Examiners' names.
+ * The current Belt and the Graduation history, latest first, with the Examiners' names (External
+ * Examiners with their affiliation).
  * Instructors and Admins can add a Graduation here, and correct or delete (after confirming)
  * one in the history. One form or confirmation is open at a time. `readOnly` (on /profile) shows
  * them to everyone without changes.
@@ -118,7 +119,7 @@ export default function GraduationsSection({ member, onChange, readOnly = false 
                 <td>
                   <BeltName belt={graduation.belt} />
                 </td>
-                <td>{[...graduation.graduatedBy].sort(byName).map(fullName).join(', ')}</td>
+                <td>{[...graduation.graduatedBy].sort(byName).map((examiner) => examinerName(examiner, t)).join(', ')}</td>
                 {canEdit && (
                   <td className="actions">
                     <button
