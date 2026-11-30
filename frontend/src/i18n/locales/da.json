@@ -12,7 +12,8 @@
     "clubs": "Klubber",
     "members": "Medlemmer",
     "profile": "Min profil",
-    "eligible": "Berettiget"
+    "eligible": "Berettiget",
+    "externalExaminers": "Eksaminatorer"
   },
   "roles": {
     "admin": "Admin",
@@ -159,6 +160,12 @@
     "eligibleSince": "Berettiget fra",
     "eligibleFrom": "Berettiget fra {{date}}",
     "none": "Ingen er berettigede på denne dato."
+  },
+  "externalExaminers": {
+    "title": "Eksterne eksaminatorer",
+    "name": "Navn",
+    "affiliation": "Tilknytning",
+    "noAffiliation": "Ikke oplyst"
   },
   "profile": {
     "emailHint": "Kontakt en Admin for at ændre din e-mail.",

@@ -225,6 +225,40 @@ export function eligibleHandler(list = Object.values(eligible)) {
   });
 }
 
+// External Examiners (member-service #58): Examiners who are not Members. affiliation is null when unknown.
+//   hana   Park, from Kukkiwon
+//   jonas  Andersen, no affiliation
+//   lars   Østergaard, from Dansk Taekwondo Forbund (sorts last in Danish)
+const externalExaminer = (id, firstName, lastName, affiliation) => ({ id, firstName, lastName, affiliation });
+export const externalExaminers = {
+  hana: externalExaminer('e0000000-0000-0000-0000-000000000001', 'Hana', 'Park', 'Kukkiwon'),
+  jonas: externalExaminer('e0000000-0000-0000-0000-000000000002', 'Jonas', 'Andersen', null),
+  lars: externalExaminer('e0000000-0000-0000-0000-000000000003', 'Lars', 'Østergaard', 'Dansk Taekwondo Forbund'),
+};
+
+/**
+ * Read handlers for External Examiners (Admin only), sorted by name like member-service. Writes
+ * have no default handler.
+ *   server.use(...externalExaminerHandlers([externalExaminers.hana]))
+ */
+export function externalExaminerHandlers(list = Object.values(externalExaminers)) {
+  const adminOnly = (request) => {
+    const caller = callerOf(request);
+    if (!caller) return unauthorised();
+    if (!caller.roles.includes('admin')) return new HttpResponse(null, { status: 403 });
+    return null;
+  };
+  return [
+    http.get(api('/external-examiners'), ({ request }) => adminOnly(request) ?? HttpResponse.json([...list].sort(byName))),
+    http.get(api('/external-examiners/:id'), ({ request, params }) => {
+      const refused = adminOnly(request);
+      if (refused) return refused;
+      const found = list.find((e) => e.id === params.id);
+      return found ? HttpResponse.json(found) : notFound();
+    }),
+  ];
+}
+
 // The caller of a request, read from the bearer token like member-service does.
 function callerOf(request) {
   const token = request.headers.get('Authorization')?.match(/^Bearer (.+)$/)?.[1];
@@ -324,4 +358,5 @@ export const memberServiceHandlers = [
   ),
   ...memberHandlers(),
   eligibleHandler(),
+  ...externalExaminerHandlers(),
 ];

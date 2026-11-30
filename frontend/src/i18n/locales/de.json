@@ -12,7 +12,8 @@
     "clubs": "Vereine",
     "members": "Mitglieder",
     "profile": "Mein Profil",
-    "eligible": "Berechtigt"
+    "eligible": "Berechtigt",
+    "externalExaminers": "Prüfer"
   },
   "roles": {
     "admin": "Admin",
@@ -159,6 +160,12 @@
     "eligibleSince": "Berechtigt ab",
     "eligibleFrom": "Berechtigt ab {{date}}",
     "none": "An diesem Datum ist niemand berechtigt."
+  },
+  "externalExaminers": {
+    "title": "Externe Prüfer",
+    "name": "Name",
+    "affiliation": "Zugehörigkeit",
+    "noAffiliation": "Nicht angegeben"
   },
   "profile": {
     "emailHint": "Wende dich an einen Admin, um deine E-Mail zu ändern.",

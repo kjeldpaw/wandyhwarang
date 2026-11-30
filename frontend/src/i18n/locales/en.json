@@ -12,7 +12,8 @@
     "clubs": "Clubs",
     "members": "Members",
     "profile": "My Profile",
-    "eligible": "Eligible"
+    "eligible": "Eligible",
+    "externalExaminers": "Examiners"
   },
   "roles": {
     "admin": "Admin",
@@ -159,6 +160,12 @@
     "eligibleSince": "Eligible from",
     "eligibleFrom": "Eligible from {{date}}",
     "none": "No one is Eligible on this date."
+  },
+  "externalExaminers": {
+    "title": "External Examiners",
+    "name": "Name",
+    "affiliation": "Affiliation",
+    "noAffiliation": "Not given"
   },
   "profile": {
     "emailHint": "Contact an Admin to change your email.",
