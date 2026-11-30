@@ -9,7 +9,6 @@ import { useWrite } from '../api/useWrite';
 import { useSession } from '../auth/useSession';
 import ConfirmPanel from '../members/detail/ConfirmPanel';
 import { byName, fullName } from '../members/member';
-import '../styles/ExternalExaminers.css';
 import '../styles/MemberDetail.css';
 import '../styles/MemberList.css';
 
@@ -199,7 +198,7 @@ function ExternalExaminerForm({ initial, panel, busy, onSave, onCancel }) {
   );
 
   return (
-    <form className="panel-form external-examiner-form" onSubmit={submit} noValidate>
+    <form className="panel-form stacked-form" onSubmit={submit} noValidate>
       {draft.restored && <DraftRestored action={t('app.save')} />}
       {field('firstName', t('members.form.firstName'), true)}
       {field('lastName', t('members.form.lastName'), true)}

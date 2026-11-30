@@ -164,16 +164,20 @@
   margin-top: var(--space-2);
 }
 
-.reference-form {
+/* A narrow form with one field under another: the Reference and External Examiner forms. */
+.stacked-form {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   max-width: 24rem;
-  margin: var(--space-2) 0;
 }
 
-.reference-form > label {
+.stacked-form > label {
   margin-top: var(--space-1);
+}
+
+.reference-form {
+  margin: var(--space-2) 0;
 }
 
 /* Examiner picker */

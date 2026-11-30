@@ -146,7 +146,7 @@ function ReferenceForm({ initial, draftKey, panel, busy, onSave, onCancel }) {
   };
 
   return (
-    <form className="panel-form reference-form" onSubmit={submit} noValidate>
+    <form className="panel-form stacked-form reference-form" onSubmit={submit} noValidate>
       {draft.restored && <DraftRestored action={t('app.save')} />}
       {!initial && (
         <>

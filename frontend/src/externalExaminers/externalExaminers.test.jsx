@@ -160,7 +160,7 @@ function answerDelete(status) {
     http.delete(api('/external-examiners/:id'), ({ params }) => {
       ids.push(params.id);
       return status === 409
-        ? HttpResponse.json({ message: 'External Examiner has examined Graduations' }, { status })
+        ? HttpResponse.json({ message: 'External Examiner is an Examiner on a Graduation' }, { status })
         : new HttpResponse(null, { status });
     }),
   );
