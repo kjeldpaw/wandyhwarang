@@ -165,7 +165,17 @@
     "title": "External Examiners",
     "name": "Name",
     "affiliation": "Affiliation",
-    "noAffiliation": "Not given"
+    "noAffiliation": "Not given",
+    "add": "Add External Examiner",
+    "actions": "Actions",
+    "edit": "Edit",
+    "editOne": "Edit {{name}}",
+    "delete": "Delete",
+    "deleteOne": "Delete {{name}}",
+    "deleteConfirm": "Delete {{name}}? This cannot be undone.",
+    "confirmDelete": "Yes, delete",
+    "inUse": "The External Examiner has examined Graduations and cannot be deleted.",
+    "none": "There are no External Examiners yet."
   },
   "profile": {
     "emailHint": "Contact an Admin to change your email.",

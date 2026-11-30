@@ -165,7 +165,17 @@
     "title": "Eksterne eksaminatorer",
     "name": "Navn",
     "affiliation": "Tilknytning",
-    "noAffiliation": "Ikke oplyst"
+    "noAffiliation": "Ikke oplyst",
+    "add": "Tilføj ekstern eksaminator",
+    "actions": "Handlinger",
+    "edit": "Rediger",
+    "editOne": "Rediger {{name}}",
+    "delete": "Slet",
+    "deleteOne": "Slet {{name}}",
+    "deleteConfirm": "Slet {{name}}? Det kan ikke fortrydes.",
+    "confirmDelete": "Ja, slet",
+    "inUse": "Den eksterne eksaminator har eksamineret gradueringer og kan ikke slettes.",
+    "none": "Der er ingen eksterne eksaminatorer endnu."
   },
   "profile": {
     "emailHint": "Kontakt en Admin for at ændre din e-mail.",

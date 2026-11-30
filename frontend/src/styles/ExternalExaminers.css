@@ -1,0 +1,12 @@
+/* The Eksaminatorer page: the create and edit form, one field under another. */
+
+.external-examiner-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 24rem;
+}
+
+.external-examiner-form > label {
+  margin-top: var(--space-1);
+}
