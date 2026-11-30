@@ -12,7 +12,7 @@ const newcomer = {
   given_name: 'Nina',
   family_name: 'Nielsen',
   email: 'nina@example.com',
-  roles: ['default-roles-wandywharang', 'member'],
+  roles: ['default-roles-wandyhwarang', 'member'],
 };
 
 // Records the bodies of POST /profile and answers with `response(body)` (default: the new Member).
@@ -254,7 +254,7 @@ test('a conflict on create says a Profile or the email already exists', async ()
   );
 });
 
-// Logs in at Keycloak from the start page as `as`, like opening wandywharang.dk.
+// Logs in at Keycloak from the start page as `as`, like opening wandyhwarang.dk.
 async function logInFromStartPage(as) {
   const first = renderApp('/', { as: null });
   await waitFor(() => expect(first.navigator.urls).toHaveLength(1));

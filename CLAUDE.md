@@ -1,6 +1,6 @@
-# Wandy Wha Rang frontend
+# Wandy Hwa Rang frontend
 
-Single-page app where Admins and Instructors of Wandy Wha Rang manage
+Single-page app where Admins and Instructors of Wandy Hwa Rang manage
 Members, their Clubs, Graduations and References. Everyone views and edits
 their own Profile (their Member record), and someone who logs in without a
 Member record creates it. A plain Member sees nothing else.
@@ -9,14 +9,14 @@ Member record creates it. A plain Member sees nothing else.
 
 - **Static SPA at one.com.** React 18 with react-router 6, built with Vite
   into static files and served by one.com's Apache at
-  https://wandywharang.dk. There is no server-side code in this repo.
+  https://wandyhwarang.dk. There is no server-side code in this repo.
 - **member-service is the only backend.** A Quarkus service on the k3s
   homelab (`https://member-service.k3s.figge.dk/api/v1`), repo
   `~/Workspace/Kubernetes/member-service` (github.com/kjeldpaw/member-service).
   It holds all data and enforces all access rules; the UI only hides actions
   a role can't perform.
-- **Keycloak handles login.** Realm `wandywharang` at
-  `https://keycloak.k3s.figge.dk`, public client `wandywharang-frontend`,
+- **Keycloak handles login.** Realm `wandyhwarang` at
+  `https://keycloak.k3s.figge.dk`, public client `wandyhwarang-frontend`,
   Authorization Code with PKCE. Roles come from the access token's realm
   roles (`admin`, `instructor`, `member`). There is no self-registration or
   in-app password reset.
@@ -26,8 +26,8 @@ Member record creates it. A plain Member sees nothing else.
   `frontend/.env.local` (gitignored) or the build environment. Read them only
   through `frontend/src/config.js`:
   - `VITE_OIDC_AUTHORITY`: Keycloak realm URL,
-    `https://keycloak.k3s.figge.dk/realms/wandywharang`
-  - `VITE_OIDC_CLIENT_ID`: `wandywharang-frontend`
+    `https://keycloak.k3s.figge.dk/realms/wandyhwarang`
+  - `VITE_OIDC_CLIENT_ID`: `wandyhwarang-frontend`
   - `VITE_MEMBER_SERVICE_URL`: `https://member-service.k3s.figge.dk/api/v1`
 
 The PHP backend and MySQL database this repo used to hold are retired; see
@@ -43,9 +43,10 @@ Graduation, Examiner, Reference, Instructor, Admin) in code, tests and UI
 text, and avoid the words it lists under _Avoid_ (such as User, Grade or
 coach). The old app's "master" role is now Instructor.
 
-The organisation is spelled **Wandy Wha Rang** (`wandywharang`). The repo
-name `wandyhwarang` is a legacy spelling kept for now; don't copy it into
-new code or UI text.
+The organisation is spelled **Wandy Hwa Rang** (`wandyhwarang`). "Wandy Wha
+Rang" is an earlier misspelling; don't reintroduce it. The Reference type
+`WandyWhaRang` is member-service's API value and stays as it is; show it as
+"Wandy Hwa Rang".
 
 ## UI languages
 
@@ -106,7 +107,8 @@ test, build with `frontend/.env`, then upload `frontend/dist` to one.com over
 SFTP. Failing tests stop it before any upload. `frontend/public/.htaccess`
 rewrites every non-file path to `index.html` so SPA routes survive a reload.
 The SFTP connection comes from the repository secrets `SFTP_HOST`,
-`SFTP_USER` and `SFTP_PASSWORD`. Steps and first-deploy notes are in
+`SFTP_USER`, `SFTP_PASSWORD` and `REMOTE_DIR`, which hold the wandyhwarang.dk
+web space's SFTP details. Steps and first-deploy notes are in
 [docs/deploy.md](docs/deploy.md). Don't push tags unless asked to deploy.
 
 ## Testing

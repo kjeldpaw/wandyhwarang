@@ -71,7 +71,7 @@ export default function Header() {
   return (
     <header className="app-header">
       <div className="header-content">
-        <h1 className="header-title">Wandy Wha Rang</h1>
+        <h1 className="header-title">Wandy Hwa Rang</h1>
         {auth.isAuthenticated && <Navigation />}
         <div className="header-side">
           {auth.isAuthenticated && <SessionInfo />}

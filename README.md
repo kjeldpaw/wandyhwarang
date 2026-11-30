@@ -1,8 +1,8 @@
-# Wandy Wha Rang frontend
+# Wandy Hwa Rang frontend
 
 Single-page app for managing the Members, Clubs, Graduations and References
-of Wandy Wha Rang. It is hosted as static files at one.com on
-https://wandywharang.dk, uses member-service as its only backend and Keycloak
+of Wandy Hwa Rang. It is hosted as static files at one.com on
+https://wandyhwarang.dk, uses member-service as its only backend and Keycloak
 for login. See [AGENTS.md](AGENTS.md) for the architecture.
 
 ## Development

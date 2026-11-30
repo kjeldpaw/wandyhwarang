@@ -25,21 +25,21 @@ export const people = {
     given_name: 'Anne',
     family_name: 'Admin',
     email: 'anne@example.com',
-    roles: ['default-roles-wandywharang', 'member', 'admin'],
+    roles: ['default-roles-wandyhwarang', 'member', 'admin'],
   },
   instructor: {
     sub: '11111111-1111-1111-1111-111111111111',
     given_name: 'Ida',
     family_name: 'Instruktør',
     email: 'ida@example.com',
-    roles: ['default-roles-wandywharang', 'member', 'instructor'],
+    roles: ['default-roles-wandyhwarang', 'member', 'instructor'],
   },
   member: {
     sub: '22222222-2222-2222-2222-222222222222',
     given_name: 'Mads',
     family_name: 'Medlem',
     email: 'mads@example.com',
-    roles: ['default-roles-wandywharang', 'member'],
+    roles: ['default-roles-wandyhwarang', 'member'],
   },
 };
 

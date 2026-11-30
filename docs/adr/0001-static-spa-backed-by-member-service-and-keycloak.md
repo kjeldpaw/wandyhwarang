@@ -1,5 +1,7 @@
 # Frontend is a static SPA on one.com; PHP backend and MySQL retired in favour of member-service and Keycloak
 
+> Note: the app has since moved to https://wandyhwarang.dk and the realm was renamed `wandyhwarang` (kjeldpaw/k3s#50); the text below keeps the old names.
+
 The app used to run its own PHP backend and MySQL database at one.com, with a
 hand-rolled login (shared HS256 secret), self-registration and password reset,
 and its own model of users, clubs and belts. The membership register of Wandy

@@ -9,12 +9,12 @@ import ConfirmPanel from './ConfirmPanel';
 import Section from './Section';
 
 // Reference types are names, not translated.
-export const REFERENCE_TYPES = { WandyWhaRang: 'Wandy Wha Rang', KukkiWon: 'Kukkiwon' };
+export const REFERENCE_TYPES = { WandyWhaRang: 'Wandy Hwa Rang', KukkiWon: 'Kukkiwon' };
 
 const typeName = (type) => REFERENCE_TYPES[type] ?? type;
 
 /**
- * The Member's References (Wandy Wha Rang and Kukkiwon numbers). Instructors and Admins
+ * The Member's References (Wandy Hwa Rang and Kukkiwon numbers). Instructors and Admins
  * add, edit (the number only; member-service can't change the type) and remove them.
  * At most one form or confirmation is open at a time. `readOnly` (on /profile) shows them to everyone
  * without changes.

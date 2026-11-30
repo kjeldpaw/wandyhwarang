@@ -1,7 +1,7 @@
 {
-  "name": "wandywharang-frontend",
+  "name": "wandyhwarang-frontend",
   "version": "0.0.0",
-  "description": "Frontend for Wandy Wha Rang, backed by member-service and Keycloak",
+  "description": "Frontend for Wandy Hwa Rang, backed by member-service and Keycloak",
   "private": true,
   "type": "module",
   "scripts": {

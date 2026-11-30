@@ -2,7 +2,7 @@ import { UserManager, WebStorageStateStore } from 'oidc-client-ts';
 import { config } from '../config';
 
 /**
- * The oidc-client-ts UserManager for the `wandywharang-frontend` Keycloak client:
+ * The oidc-client-ts UserManager for the `wandyhwarang-frontend` Keycloak client:
  * Authorization Code + PKCE, user kept in sessionStorage (survives reload, not
  * browser close), silent renew with the refresh token.
  * `navigator` replaces the browser redirect; only tests pass one.
