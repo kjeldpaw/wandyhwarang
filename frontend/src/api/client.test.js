@@ -42,6 +42,7 @@ const memberBody = {
 const { email: _, ...profileBody } = memberBody;
 const graduation = { date: '2024-05-01', beltId: belts.kup8.id, examinerIds: [members.ole.id] };
 // member-service calls the Examiners of a Graduation `graduatedBy`.
+const externalExaminerBody = { firstName: 'Hana', lastName: 'Park', affiliation: 'Kukkiwon' };
 const graduationBody = { date: '2024-05-01', beltId: belts.kup8.id, graduatedBy: [members.ole.id] };
 
 test.each([
@@ -97,6 +98,22 @@ test.each([
     { ...profileBody, clubIds: [clubs.randers.id] },
   ],
   ['clubs.list', (c) => c.clubs.list(), 'GET', '/clubs', undefined],
+  ['externalExaminers.list', (c) => c.externalExaminers.list(), 'GET', '/external-examiners', undefined],
+  ['externalExaminers.get', (c) => c.externalExaminers.get('e-1'), 'GET', '/external-examiners/e-1', undefined],
+  [
+    'externalExaminers.create',
+    (c) => c.externalExaminers.create(externalExaminerBody),
+    'POST',
+    '/external-examiners',
+    externalExaminerBody,
+  ],
+  [
+    'externalExaminers.update',
+    (c) => c.externalExaminers.update('e-1', externalExaminerBody),
+    'PUT',
+    '/external-examiners/e-1',
+    externalExaminerBody,
+  ],
   ['belts.list', (c) => c.belts.list(), 'GET', '/belts', undefined],
 ])('%s sends its request to member-service with the bearer token', async (_, call, method, path, body) => {
   const seen = recordRequest();
@@ -112,6 +129,14 @@ test('members.remove deletes the Member and resolves with nothing', async () => 
   await expect(client().members.remove(id)).resolves.toBeUndefined();
 
   expect(seen).toMatchObject({ method: 'DELETE', url: api(`/members/${id}`) });
+});
+
+test('externalExaminers.remove deletes the External Examiner and resolves with nothing', async () => {
+  const seen = recordRequest(204);
+
+  await expect(client().externalExaminers.remove('e-1')).resolves.toBeUndefined();
+
+  expect(seen).toMatchObject({ method: 'DELETE', url: api('/external-examiners/e-1') });
 });
 
 test('examiners.search finds Examiners in any Club by name, with the text URL-encoded', async () => {

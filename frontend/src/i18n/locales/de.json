@@ -12,7 +12,8 @@
     "clubs": "Vereine",
     "members": "Mitglieder",
     "profile": "Mein Profil",
-    "eligible": "Berechtigt"
+    "eligible": "Berechtigt",
+    "externalExaminers": "Prüfer"
   },
   "roles": {
     "admin": "Admin",
@@ -93,7 +94,8 @@
       "noExaminersFound": "Keine Prüfer gefunden.",
       "dateRequired": "Bitte ein Datum wählen.",
       "beltRequired": "Bitte einen Gürtel wählen.",
-      "examinerRequired": "Bitte mindestens einen Prüfer wählen."
+      "examinerRequired": "Bitte mindestens einen Prüfer wählen.",
+      "external": "Extern"
     },
     "references": {
       "add": "Referenz hinzufügen",
@@ -159,6 +161,22 @@
     "eligibleSince": "Berechtigt ab",
     "eligibleFrom": "Berechtigt ab {{date}}",
     "none": "An diesem Datum ist niemand berechtigt."
+  },
+  "externalExaminers": {
+    "title": "Externe Prüfer",
+    "name": "Name",
+    "affiliation": "Zugehörigkeit",
+    "noAffiliation": "Nicht angegeben",
+    "add": "Externen Prüfer hinzufügen",
+    "actions": "Aktionen",
+    "edit": "Bearbeiten",
+    "editOne": "{{name}} bearbeiten",
+    "delete": "Löschen",
+    "deleteOne": "{{name}} löschen",
+    "deleteConfirm": "{{name}} löschen? Das kann nicht rückgängig gemacht werden.",
+    "confirmDelete": "Ja, löschen",
+    "inUse": "Der externe Prüfer hat Graduierungen abgenommen und kann nicht gelöscht werden.",
+    "none": "Es gibt noch keine externen Prüfer."
   },
   "profile": {
     "emailHint": "Wende dich an einen Admin, um deine E-Mail zu ändern.",

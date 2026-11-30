@@ -12,7 +12,8 @@
     "clubs": "Klubber",
     "members": "Medlemmer",
     "profile": "Min profil",
-    "eligible": "Berettiget"
+    "eligible": "Berettiget",
+    "externalExaminers": "Eksaminatorer"
   },
   "roles": {
     "admin": "Admin",
@@ -93,7 +94,8 @@
       "noExaminersFound": "Ingen eksaminatorer fundet.",
       "dateRequired": "Vælg en dato.",
       "beltRequired": "Vælg et bælte.",
-      "examinerRequired": "Vælg mindst én eksaminator."
+      "examinerRequired": "Vælg mindst én eksaminator.",
+      "external": "Ekstern"
     },
     "references": {
       "add": "Tilføj reference",
@@ -159,6 +161,22 @@
     "eligibleSince": "Berettiget fra",
     "eligibleFrom": "Berettiget fra {{date}}",
     "none": "Ingen er berettigede på denne dato."
+  },
+  "externalExaminers": {
+    "title": "Eksterne eksaminatorer",
+    "name": "Navn",
+    "affiliation": "Tilknytning",
+    "noAffiliation": "Ikke oplyst",
+    "add": "Tilføj ekstern eksaminator",
+    "actions": "Handlinger",
+    "edit": "Rediger",
+    "editOne": "Rediger {{name}}",
+    "delete": "Slet",
+    "deleteOne": "Slet {{name}}",
+    "deleteConfirm": "Slet {{name}}? Det kan ikke fortrydes.",
+    "confirmDelete": "Ja, slet",
+    "inUse": "Den eksterne eksaminator har eksamineret gradueringer og kan ikke slettes.",
+    "none": "Der er ingen eksterne eksaminatorer endnu."
   },
   "profile": {
     "emailHint": "Kontakt en Admin for at ændre din e-mail.",

@@ -12,7 +12,7 @@ export const ERROR_KINDS = {
   unauthorised: 'unauthorised', // 401 even after one renew; the user is being sent to login
   forbidden: 'forbidden', // 403: role or access rule
   notFound: 'notFound', // 404: missing, or not visible to this user
-  conflict: 'conflict', // 409: duplicate email on create, a second Profile, removing a Member's last Club
+  conflict: 'conflict', // 409: duplicate email on create, a second Profile, removing a Member's last Club, deleting a used External Examiner
   validation: 'validation', // 400: invalid request body
   server: 'server', // 5xx or anything else unexpected
 };
@@ -109,6 +109,7 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
 
   const member = (id) => `/members/${encodeURIComponent(id)}`;
   const lookedAfter = (id) => `/profile/looked-after/${encodeURIComponent(id)}`;
+  const externalExaminer = (id) => `/external-examiners/${encodeURIComponent(id)}`;
 
   // Shapes are member-service's (see its api/*.java). Every write on a Member's Clubs,
   // Graduations or References resolves with the whole updated Member.
@@ -212,8 +213,23 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
        */
       list: (date) => request('GET', `/eligible?${new URLSearchParams({ date })}`),
     },
+    externalExaminers: {
+      /** Admin only: all External Examiners by last name, first name: {id, firstName, lastName, affiliation|null}[] */
+      list: () => request('GET', '/external-examiners'),
+      /** Admin only: one External Examiner (404: unknown id) */
+      get: (id) => request('GET', externalExaminer(id)),
+      /** Admin only: {firstName, lastName, affiliation?} -> the created External Examiner */
+      create: (body) => request('POST', '/external-examiners', body),
+      /** Admin only: same body, replaces all three fields (no affiliation clears it) -> External Examiner */
+      update: (id, body) => request('PUT', externalExaminer(id), body),
+      /** Admin only; resolves with nothing (409: they have examined Graduations) */
+      remove: (id) => request('DELETE', externalExaminer(id)),
+    },
     examiners: {
-      /** Instructor/Admin: Members of any Club matching `text` (>= 2 chars, max 20): {id, firstName, lastName}[] */
+      /**
+       * Instructor/Admin: Members of any Club and External Examiners matching `text` (>= 2 chars, max 20
+       * in all): {id, firstName, lastName, external, affiliation|null}[]
+       */
       search: (text) => request('GET', `/examiners?${new URLSearchParams({ q: text })}`),
     },
   };

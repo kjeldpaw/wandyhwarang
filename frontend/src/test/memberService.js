@@ -76,10 +76,15 @@ export const belts = Object.fromEntries(
   }),
 );
 
-// An Examiner as member-service shows one on a Graduation or in the Examiner search.
-export const examinerOf = ({ id, firstName, lastName }) => ({ id, firstName, lastName });
+// An Examiner as member-service shows one on a Graduation or in the Examiner search (member-service
+// #59): a Member, or an External Examiner (a fixture with an `affiliation` field, see externalExaminers).
+export const examinerOf = ({ id, firstName, lastName, ...rest }) => {
+  const external = 'affiliation' in rest;
+  return { id, firstName, lastName, external, affiliation: external ? rest.affiliation : null };
+};
 
-// A Graduation history, latest first: graduations({ date, belt, graduatedBy }, …older).
+// A Graduation history, latest first: graduations({ date, belt, graduatedBy }, …older), where
+// graduatedBy holds Members and External Examiners.
 // Ids are derived from the date and Belt, so tests can rebuild them.
 export function graduations(...entries) {
   return entries.reduceRight(
@@ -225,6 +230,40 @@ export function eligibleHandler(list = Object.values(eligible)) {
   });
 }
 
+// External Examiners (member-service #58): Examiners who are not Members. affiliation is null when unknown.
+//   hana   Park, from Kukkiwon
+//   jonas  Andersen, no affiliation
+//   lars   Østergaard, from Dansk Taekwondo Forbund (sorts last in Danish)
+const externalExaminer = (id, firstName, lastName, affiliation) => ({ id, firstName, lastName, affiliation });
+export const externalExaminers = {
+  hana: externalExaminer('e0000000-0000-0000-0000-000000000001', 'Hana', 'Park', 'Kukkiwon'),
+  jonas: externalExaminer('e0000000-0000-0000-0000-000000000002', 'Jonas', 'Andersen', null),
+  lars: externalExaminer('e0000000-0000-0000-0000-000000000003', 'Lars', 'Østergaard', 'Dansk Taekwondo Forbund'),
+};
+
+/**
+ * Read handlers for External Examiners (Admin only), sorted by name like member-service. Writes
+ * have no default handler.
+ *   server.use(...externalExaminerHandlers([externalExaminers.hana]))
+ */
+export function externalExaminerHandlers(list = Object.values(externalExaminers)) {
+  const adminOnly = (request) => {
+    const caller = callerOf(request);
+    if (!caller) return unauthorised();
+    if (!caller.roles.includes('admin')) return new HttpResponse(null, { status: 403 });
+    return null;
+  };
+  return [
+    http.get(api('/external-examiners'), ({ request }) => adminOnly(request) ?? HttpResponse.json([...list].sort(byName))),
+    http.get(api('/external-examiners/:id'), ({ request, params }) => {
+      const refused = adminOnly(request);
+      if (refused) return refused;
+      const found = list.find((e) => e.id === params.id);
+      return found ? HttpResponse.json(found) : notFound();
+    }),
+  ];
+}
+
 // The caller of a request, read from the bearer token like member-service does.
 function callerOf(request) {
   const token = request.headers.get('Authorization')?.match(/^Bearer (.+)$/)?.[1];
@@ -258,8 +297,9 @@ const notFound = () => new HttpResponse(null, { status: 404 });
 /**
  * Read handlers over a set of Members (default: all fixtures). A test can serve its own:
  *   server.use(...memberHandlers([members.mads, { ...members.kim, phone: '87654321' }]))
+ * The Examiner search also finds `externals` (default: all External Examiners).
  */
-export function memberHandlers(list = Object.values(members)) {
+export function memberHandlers(list = Object.values(members), externals = Object.values(externalExaminers)) {
   return [
     http.get(api('/members'), ({ request }) => {
       const caller = callerOf(request);
@@ -303,7 +343,7 @@ export function memberHandlers(list = Object.values(members)) {
       const q = new URL(request.url).searchParams.get('q')?.trim().toLowerCase() ?? '';
       if (q.length < 2) return HttpResponse.json({ message: 'Query q must be at least 2 characters' }, { status: 400 });
       return HttpResponse.json(
-        list
+        [...list, ...externals]
           .filter((m) => `${m.firstName} ${m.lastName}`.toLowerCase().includes(q))
           .sort((a, b) => a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName))
           .slice(0, 20)
@@ -324,4 +364,5 @@ export const memberServiceHandlers = [
   ),
   ...memberHandlers(),
   eligibleHandler(),
+  ...externalExaminerHandlers(),
 ];

@@ -25,6 +25,14 @@ function Navigation() {
       <NavLink to="/clubs" className="nav-link">
         {t('header.clubs')}
       </NavLink>
+      {session.isAdmin && (
+        <>
+          {' '}
+          <NavLink to="/external-examiners" className="nav-link">
+            {t('header.externalExaminers')}
+          </NavLink>
+        </>
+      )}
     </nav>
   );
 }

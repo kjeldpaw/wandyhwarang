@@ -12,7 +12,8 @@
     "clubs": "Clubs",
     "members": "Members",
     "profile": "My Profile",
-    "eligible": "Eligible"
+    "eligible": "Eligible",
+    "externalExaminers": "Examiners"
   },
   "roles": {
     "admin": "Admin",
@@ -93,7 +94,8 @@
       "noExaminersFound": "No Examiners found.",
       "dateRequired": "Choose a date.",
       "beltRequired": "Choose a Belt.",
-      "examinerRequired": "Choose at least one Examiner."
+      "examinerRequired": "Choose at least one Examiner.",
+      "external": "External"
     },
     "references": {
       "add": "Add reference",
@@ -159,6 +161,22 @@
     "eligibleSince": "Eligible from",
     "eligibleFrom": "Eligible from {{date}}",
     "none": "No one is Eligible on this date."
+  },
+  "externalExaminers": {
+    "title": "External Examiners",
+    "name": "Name",
+    "affiliation": "Affiliation",
+    "noAffiliation": "Not given",
+    "add": "Add External Examiner",
+    "actions": "Actions",
+    "edit": "Edit",
+    "editOne": "Edit {{name}}",
+    "delete": "Delete",
+    "deleteOne": "Delete {{name}}",
+    "deleteConfirm": "Delete {{name}}? This cannot be undone.",
+    "confirmDelete": "Yes, delete",
+    "inUse": "The External Examiner has examined Graduations and cannot be deleted.",
+    "none": "There are no External Examiners yet."
   },
   "profile": {
     "emailHint": "Contact an Admin to change your email.",

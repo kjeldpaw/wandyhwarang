@@ -58,7 +58,8 @@ three files, which a test checks. Show dates with `useFormatDate()` from
 never member-service's text. Taekwondo terms (Kup, Poom, Dan, Kukkiwon) and
 Belt names are not translated. Translations of the glossary words: Member =
 Medlem / Mitglied, Club = Klub / Verein, Belt = Bælte / Gürtel, Graduation =
-Graduering / Graduierung, Examiner = Eksaminator / Prüfer, Reference =
+Graduering / Graduierung, Examiner = Eksaminator / Prüfer, External
+Examiner = Ekstern eksaminator / Externer Prüfer, Reference =
 Reference / Referenz, Instructor = Instruktør / Instruktor, Admin = Admin,
 Eligible = Berettiget / Berechtigt, Guardian = Værge / Betreuer.
 
@@ -95,10 +96,13 @@ item Berettiget) lists the Members of every Club who are Eligible for a Dan
 or Poom on a date the Instructor or Admin picks, from member-service's
 `/eligible`. Admins give a Member a Role (Medlem, Instruktør or Admin) with
 `MemberForm`'s Role select on create and edit, never their own;
-member-service sends a Member's `role` to Admins only. Tests live next to the
+member-service sends a Member's `role` to Admins only. `/external-examiners`
+(`frontend/src/externalExaminers/ExternalExaminersPage.jsx`, menu item
+Eksaminatorer, Admins only) lists, creates, edits and deletes External
+Examiners through member-service's `/external-examiners`. Tests live next to the
 code as `*.test.jsx`; `frontend/src/test/` holds the setup file, the render
 helper and the MSW handlers, with member-service fixtures (Clubs, Belts,
-Members, the Eligible list) in `frontend/src/test/memberService.js`.
+Members, the Eligible list, External Examiners) in `frontend/src/test/memberService.js`.
 
 ## Deploy
 
