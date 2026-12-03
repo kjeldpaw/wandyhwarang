@@ -136,6 +136,14 @@
       "given": "{{name}} hat jetzt ein Login. Eine E-Mail zum Festlegen des Passworts wurde an {{email}} gesendet.",
       "conflict": "Das Mitglied hat bereits ein Login, oder die E-Mail wird schon verwendet."
     },
+    "setupEmail": {
+      "title": "Einrichtungs-E-Mail",
+      "about": "Die Einrichtungs-E-Mail enthält einen Link, um ein Passwort festzulegen und die E-Mail zu bestätigen. Das aktuelle Passwort gilt weiter, bis der Link benutzt wird.",
+      "send": "Einrichtungs-E-Mail erneut senden",
+      "sent": "Die Einrichtungs-E-Mail wurde an {{email}} gesendet.",
+      "failed": "Die Einrichtungs-E-Mail wurde nicht gesendet. Versuche es später erneut.",
+      "noLogin": "Das Mitglied hat kein Login, daher gibt es keine Einrichtungs-E-Mail zu senden."
+    },
     "guardians": {
       "title": "Betreuer",
       "none": "Keine Betreuer.",

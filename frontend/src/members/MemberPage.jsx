@@ -14,6 +14,7 @@ import GuardiansSection from './detail/GuardiansSection';
 import GraduationsSection from './detail/GraduationsSection';
 import PersonalDetailsSection from './detail/PersonalDetailsSection';
 import ReferencesSection from './detail/ReferencesSection';
+import SetupEmailSection from './detail/SetupEmailSection';
 import { fullName } from './member';
 import '../styles/MemberDetail.css';
 
@@ -66,6 +67,7 @@ export default function MemberPage() {
       {isInstructor && (
         <GiveLoginSection member={member} give={(email) => api.members.giveLogin(member.id, email)} onChange={onChange} />
       )}
+      {isInstructor && <SetupEmailSection member={member} />}
       <ClubsSection member={member} onChange={onChange} />
       <GuardiansSection member={member} onChange={onChange} />
       <GraduationsSection member={member} onChange={onChange} />

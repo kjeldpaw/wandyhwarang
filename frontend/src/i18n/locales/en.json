@@ -136,6 +136,14 @@
       "given": "{{name}} now has a login. An email to set a password has been sent to {{email}}.",
       "conflict": "The Member already has a login, or the email is in use."
     },
+    "setupEmail": {
+      "title": "Setup email",
+      "about": "The setup email has a link to set a password and confirm the email. The current password keeps working until the link is used.",
+      "send": "Send setup email again",
+      "sent": "The setup email has been sent to {{email}}.",
+      "failed": "The setup email wasn't sent. Try again later.",
+      "noLogin": "The Member has no login, so there is no setup email to send."
+    },
     "guardians": {
       "title": "Guardians",
       "none": "No Guardians.",
