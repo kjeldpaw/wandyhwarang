@@ -230,6 +230,20 @@ export function eligibleHandler(list = Object.values(eligible)) {
   });
 }
 
+/**
+ * Sending a Member's Setup Email again (member-service #38): pushes each
+ * POST /members/:id/setup-email as `{ id, body }` to `requests` and answers with `response`,
+ * 204 by default.
+ *   const sent = [];
+ *   server.use(setupEmailHandler(sent));
+ */
+export function setupEmailHandler(requests, response = () => new HttpResponse(null, { status: 204 })) {
+  return http.post(api('/members/:id/setup-email'), async ({ request, params }) => {
+    requests.push({ id: params.id, body: await request.text() });
+    return response();
+  });
+}
+
 // External Examiners (member-service #58): Examiners who are not Members. affiliation is null when unknown.
 //   hana   Park, from Kukkiwon
 //   jonas  Andersen, no affiliation

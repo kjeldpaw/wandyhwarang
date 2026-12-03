@@ -61,7 +61,8 @@ Medlem / Mitglied, Club = Klub / Verein, Belt = Bælte / Gürtel, Graduation =
 Graduering / Graduierung, Examiner = Eksaminator / Prüfer, External
 Examiner = Ekstern eksaminator / Externer Prüfer, Reference =
 Reference / Referenz, Instructor = Instruktør / Instruktor, Admin = Admin,
-Eligible = Berettiget / Berechtigt, Guardian = Værge / Betreuer.
+Eligible = Berettiget / Berechtigt, Guardian = Værge / Betreuer, Setup
+Email = Opsætningsmail / Einrichtungs-E-Mail.
 
 ## Layout and commands
 

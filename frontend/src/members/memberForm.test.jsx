@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { api, clubs, members } from '../test/memberService';
+import { api, clubs, members, setupEmailHandler } from '../test/memberService';
 import { renderApp } from '../test/renderApp';
 import { server } from '../test/server';
 
@@ -79,12 +79,7 @@ test('an Instructor creates a Member from the Member list and lands on their det
 test('a new Member whose Setup Email failed is created, with the way to send it again', async () => {
   onCreate(() => HttpResponse.json({ ...created, setupEmailSent: false }, { status: 201 }));
   const sent = [];
-  server.use(
-    http.post(api(`/members/${created.id}/setup-email`), () => {
-      sent.push(created.id);
-      return new HttpResponse(null, { status: 204 });
-    }),
-  );
+  server.use(setupEmailHandler(sent));
   const { user } = renderApp('/members/new', { as: 'instructor' });
   await screen.findByRole('checkbox', { name: 'Randers Taekwondo Klub' });
   await fillRequired(user);
@@ -98,11 +93,24 @@ test('a new Member whose Setup Email failed is created, with the way to send it 
   expect(await within(section).findByRole('status')).toHaveTextContent(
     'Opsætningsmailen er sendt til lotte@example.com.',
   );
-  expect(sent).toEqual([created.id]);
+  expect(sent).toEqual([{ id: created.id, body: '' }]);
 });
 
-test('a new Member whose Setup Email was sent gets today’s message', async () => {
+test('a new Member whose Setup Email was sent is told where it went', async () => {
   onCreate(() => HttpResponse.json({ ...created, setupEmailSent: true }, { status: 201 }));
+  const { user } = renderApp('/members/new', { as: 'instructor' });
+  await screen.findByRole('checkbox', { name: 'Randers Taekwondo Klub' });
+  await fillRequired(user);
+  await user.click(screen.getByRole('button', { name: 'Opret medlem' }));
+
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'Medlem oprettet. Der er sendt en e-mail til lotte@example.com om at vælge en adgangskode.',
+  );
+});
+
+test('a new Member from an older member-service, which doesn’t say whether the Setup Email was sent, is told where it went', async () => {
+  expect(created).not.toHaveProperty('setupEmailSent');
+  onCreate(() => HttpResponse.json(created, { status: 201 }));
   const { user } = renderApp('/members/new', { as: 'instructor' });
   await screen.findByRole('checkbox', { name: 'Randers Taekwondo Klub' });
   await fillRequired(user);

@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
-import { api, lea, memberHandlers, members } from '../test/memberService';
+import { HttpResponse } from 'msw';
+import { lea, memberHandlers, members, setupEmailHandler } from '../test/memberService';
 import { renderApp } from '../test/renderApp';
 import { server } from '../test/server';
 
@@ -8,14 +8,9 @@ import { server } from '../test/server';
 // no body, 204. Every Member in `members` has a login.
 
 // Records each POST /members/:id/setup-email and answers with `response`.
-function onSend(response = () => new HttpResponse(null, { status: 204 })) {
+function onSend(response) {
   const requests = [];
-  server.use(
-    http.post(api('/members/:id/setup-email'), async ({ request, params }) => {
-      requests.push({ id: params.id, body: await request.text() });
-      return response();
-    }),
-  );
+  server.use(setupEmailHandler(requests, response));
   return requests;
 }
 
@@ -84,7 +79,7 @@ test('a failed send says the Setup Email wasn’t sent, and nothing else changes
 });
 
 test('a Member who turns out to have no login says so', async () => {
-  onSend(() => new HttpResponse(null, { status: 409 }));
+  const requests = onSend(() => new HttpResponse(null, { status: 409 }));
   const { user } = renderApp(`/members/${members.mads.id}`, { as: 'admin' });
 
   const section = await screen.findByRole('region', { name: 'Opsætningsmail' });
@@ -93,6 +88,7 @@ test('a Member who turns out to have no login says so', async () => {
   expect(await within(section).findByRole('alert')).toHaveTextContent(
     'Medlemmet har ikke noget login, så der er ingen opsætningsmail at sende.',
   );
+  expect(requests).toEqual([{ id: members.mads.id, body: '' }]);
 });
 
 test('a Member record without a login offers no Setup Email', async () => {

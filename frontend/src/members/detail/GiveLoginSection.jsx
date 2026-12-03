@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ApiErrorMessage from '../../api/ApiErrorMessage';
 import { useWrite } from '../../api/useWrite';
-import { fullName } from '../member';
+import { fullName, setupEmailFailed } from '../member';
 import EmailForm from './EmailForm';
 import Section from './Section';
 
@@ -18,16 +18,17 @@ import Section from './Section';
 export default function GiveLoginSection({ member, give, onChange, canResend = false }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [given, setGiven] = useState();
+  // The new login, { email, setupEmailSent }, once given.
+  const [login, setLogin] = useState();
   const { busy, error, run, reset } = useWrite();
 
-  if (given) {
-    const notSent = canResend ? 'members.login.givenNotSent' : 'members.login.givenNotSentAskInstructor';
+  if (login) {
+    const notSentKey = canResend ? 'members.login.givenNotSent' : 'members.login.givenNotSentAskInstructor';
     return (
       <p role="status" className="notice">
-        {t(given.setupEmailSent === false ? notSent : 'members.login.given', {
+        {t(setupEmailFailed(login) ? notSentKey : 'members.login.given', {
           name: fullName(member),
-          email: given.email,
+          email: login.email,
         })}
       </p>
     );
@@ -37,7 +38,7 @@ export default function GiveLoginSection({ member, give, onChange, canResend = f
   const submit = (email) =>
     run(async () => {
       const updated = await give(email);
-      setGiven({ email: updated.email ?? email, setupEmailSent: updated.setupEmailSent });
+      setLogin({ email: updated.email ?? email, setupEmailSent: updated.setupEmailSent });
       onChange(updated);
     });
 
