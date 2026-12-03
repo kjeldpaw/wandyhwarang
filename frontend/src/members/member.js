@@ -30,6 +30,13 @@ export function graduationHistory(member) {
   return history;
 }
 
+/**
+ * Whether a new login's Setup Email couldn't be sent, from the Member member-service answered a
+ * create or give-login with. Only `setupEmailSent: false` says so; a missing one, from an older
+ * member-service, counts as sent.
+ */
+export const setupEmailFailed = ({ setupEmailSent }) => setupEmailSent === false;
+
 // Close to what member-service's @Email accepts: something@something, no spaces, a dot in the domain.
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
