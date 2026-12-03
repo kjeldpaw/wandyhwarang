@@ -11,8 +11,8 @@ const DEBOUNCE_MS = 250;
 /**
  * Picks one or more Examiners, Members of any Club or External Examiners, by searching
  * member-service's Examiner lookup by name. It only ever shows names, and an External Examiner's
- * affiliation. `value` and `onChange` hold the chosen Examiners
- * ({id, firstName, lastName, external, affiliation}[]).
+ * affiliation, and marks Former Members. `value` and `onChange` hold the chosen Examiners
+ * ({id, firstName, lastName, external, affiliation, former}[]).
  */
 export default function ExaminerPicker({ value, onChange, invalid, describedBy }) {
   const { t } = useTranslation();
@@ -44,8 +44,8 @@ export default function ExaminerPicker({ value, onChange, invalid, describedBy }
   const results = search.results?.filter((examiner) => !chosen.has(examiner.id));
 
   const add = (examiner) => {
-    const { id, firstName, lastName, external, affiliation } = examiner;
-    onChange([...value, { id, firstName, lastName, external, affiliation }]);
+    const { id, firstName, lastName, external, affiliation, former } = examiner;
+    onChange([...value, { id, firstName, lastName, external, affiliation, former }]);
     setQuery('');
   };
   const remove = (examiner) => onChange(value.filter((other) => other.id !== examiner.id));

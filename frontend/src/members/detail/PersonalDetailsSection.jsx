@@ -2,11 +2,12 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useSession } from '../../auth/useSession';
 import { useFormatDate } from '../../i18n/formatDate';
+import { isFormer } from '../member';
 import Section from './Section';
 
 /**
- * Name is the page heading; this shows address, phone, email (if they have a login), date of
- * birth and, when member-service sends it (to Admins only), the Member's Role.
+ * Name is the page heading; this shows address, phone, email (if they have one), date of
+ * birth and, when member-service sends it, the Member's Role (never for a Former Member, who has none).
  * `editAction` replaces the Edit link Instructors and Admins get to /members/:id/edit, e.g.
  * with the Profile's own Edit button.
  */
@@ -30,7 +31,7 @@ export default function PersonalDetailsSection({ member, editAction }) {
         </dd>
         <dt>{t('members.fields.phone')}</dt>
         <dd>{member.phone || missing}</dd>
-        {/* A Member without a login has no email. */}
+        {/* A Member without a login has no email; a Former Member's is a contact address. */}
         {member.email && (
           <>
             <dt>{t('members.fields.email')}</dt>
@@ -39,7 +40,7 @@ export default function PersonalDetailsSection({ member, editAction }) {
         )}
         <dt>{t('members.fields.dateOfBirth')}</dt>
         <dd>{member.dateOfBirth ? formatDate(member.dateOfBirth) : missing}</dd>
-        {member.role && (
+        {member.role && !isFormer(member) && (
           <>
             <dt>{t('members.fields.role')}</dt>
             <dd>{t(`roles.${member.role}`)}</dd>

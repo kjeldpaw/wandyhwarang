@@ -15,7 +15,7 @@ import GraduationsSection from './detail/GraduationsSection';
 import PersonalDetailsSection from './detail/PersonalDetailsSection';
 import ReferencesSection from './detail/ReferencesSection';
 import SetupEmailSection from './detail/SetupEmailSection';
-import { fullName, setupEmailFailed } from './member';
+import { fullName, isFormer, setupEmailFailed } from './member';
 import '../styles/MemberDetail.css';
 
 /**
@@ -27,7 +27,8 @@ import '../styles/MemberDetail.css';
  * Member without a login their own login here. Right after the Member is
  * created (router state `created: { id, email, setupEmailSent }` from /members/new) it says so,
  * and whether the Setup Email could be sent, until the person leaves the page. Instructors and
- * Admins send a Member's Setup Email again here.
+ * Admins send a Member's Setup Email again here. A Former Member's page is marked as Former and
+ * has no login, Setup Email or Guardians: only personal details, Clubs, Graduations and References.
  */
 export default function MemberPage() {
   const { t } = useTranslation();
@@ -53,10 +54,14 @@ export default function MemberPage() {
   if (error) return <ApiErrorMessage error={error} />;
 
   // A Member who just got a login has a Role; one without a login (and so without a Role) has none.
+  const former = isFormer(member);
   const onChange = (updated) => setMember({ ...updated, role: updated.role ?? member.role });
   return (
     <article className="card member-detail">
-      <h2>{fullName(member)}</h2>
+      <h2>
+        {fullName(member)}
+        {former && <span className="former-mark">{t('members.status.former')}</span>}
+      </h2>
       {created?.id === member.id && (
         <p role="status" className="notice">
           {createdMessage(t, created)}
@@ -65,7 +70,7 @@ export default function MemberPage() {
       <DeleteMember member={member} />
       <PersonalDetailsSection member={member} onChange={onChange} />
       {/* Gated here, not in GiveLoginSection: a Guardian gives a login too, on LookedAfterPage. */}
-      {isInstructor && (
+      {isInstructor && !former && (
         <GiveLoginSection
           member={member}
           give={(email) => api.members.giveLogin(member.id, email)}
@@ -73,9 +78,10 @@ export default function MemberPage() {
           canResend
         />
       )}
-      {isInstructor && <SetupEmailSection member={member} />}
+      {/* A Former Member's email is only a contact address: there is no login to set up. */}
+      {isInstructor && !former && <SetupEmailSection member={member} />}
       <ClubsSection member={member} onChange={onChange} />
-      <GuardiansSection member={member} onChange={onChange} />
+      {!former && <GuardiansSection member={member} onChange={onChange} />}
       <GraduationsSection member={member} onChange={onChange} />
       <ReferencesSection member={member} onChange={onChange} />
     </article>

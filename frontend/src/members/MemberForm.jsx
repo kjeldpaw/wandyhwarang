@@ -64,6 +64,7 @@ function validate(values, { withClubs, emailMode }) {
  * to choose from; without it the form has no Club choice. `emailMode` is one of:
  * - `'required'` (the default): the email must be given.
  * - `'optional'` on create: a Member without an email gets no login, and so no Role.
+ *   Also on editing a Former Member, whose email is only a contact address.
  * - `'readOnly'` where the email, the Keycloak login, can't be changed, such as the Profile; a
  *   Member without a login then has no email field.
  * `emailHint` describes the email field, e.g. how to change it.

@@ -3,13 +3,15 @@
 export const fullName = ({ firstName, lastName }) => `${firstName} ${lastName}`;
 
 /**
- * An Examiner's name as the Graduation pages show it: a Member by name, an External Examiner with
- * their affiliation, "Fornavn Efternavn (Kukkiwon)", or "(Ekstern)" when it is unknown. `t` translates.
+ * An Examiner's name as the Graduation pages show it: a Member by name, a Former Member marked
+ * "Fornavn Efternavn (Tidligere medlem)", an External Examiner with their affiliation,
+ * "Fornavn Efternavn (Kukkiwon)", or "(Ekstern)" when it is unknown. `t` translates.
  */
-export const examinerName = (examiner, t) =>
-  examiner.external
-    ? `${fullName(examiner)} (${examiner.affiliation ?? t('members.graduation.external')})`
-    : fullName(examiner);
+export function examinerName(examiner, t) {
+  if (examiner.external) return `${fullName(examiner)} (${examiner.affiliation ?? t('members.graduation.external')})`;
+  if (examiner.former) return `${fullName(examiner)} (${t('members.status.former')})`;
+  return fullName(examiner);
+}
 
 /** Sorts by last name, then first name, in Danish collation. */
 export const byName = (a, b) =>
