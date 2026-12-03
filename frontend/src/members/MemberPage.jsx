@@ -12,6 +12,7 @@ import DeleteMember from './detail/DeleteMember';
 import GiveLoginSection from './detail/GiveLoginSection';
 import GuardiansSection from './detail/GuardiansSection';
 import GraduationsSection from './detail/GraduationsSection';
+import MarkFormer from './detail/MarkFormer';
 import PersonalDetailsSection from './detail/PersonalDetailsSection';
 import ReferencesSection from './detail/ReferencesSection';
 import SetupEmailSection from './detail/SetupEmailSection';
@@ -29,6 +30,7 @@ import '../styles/MemberDetail.css';
  * and whether the Setup Email could be sent, until the person leaves the page. Instructors and
  * Admins send a Member's Setup Email again here. A Former Member's page is marked as Former and
  * has no login, Setup Email or Guardians: only personal details, Clubs, Graduations and References.
+ * Admins and Instructors mark an Active Member as Former here (see MarkFormer for who may).
  */
 export default function MemberPage() {
   const { t } = useTranslation();
@@ -68,6 +70,7 @@ export default function MemberPage() {
         </p>
       )}
       <DeleteMember member={member} />
+      {!former && <MarkFormer member={member} onChange={onChange} />}
       <PersonalDetailsSection member={member} onChange={onChange} />
       {/* Gated here, not in GiveLoginSection: a Guardian gives a login too, on LookedAfterPage. */}
       {isInstructor && !former && (

@@ -57,6 +57,13 @@
       "removeClub": "{{club}} entfernen",
       "lastClub": "Ein Mitglied muss mindestens einem Verein angehören. Füge einen anderen Verein hinzu, bevor du diesen entfernst."
     },
+    "markFormer": {
+      "button": "Als ehemaliges Mitglied markieren",
+      "confirm": "{{name}} als ehemaliges Mitglied markieren? Login und Verbindungen zu Betreuern werden entfernt.",
+      "confirmButton": "Ja, als ehemaliges Mitglied markieren",
+      "forbidden": "Du darfst dieses Mitglied nicht als ehemaliges Mitglied markieren.",
+      "conflict": "Das Mitglied ist bereits ein ehemaliges Mitglied."
+    },
     "delete": {
       "button": "Mitglied löschen",
       "confirm": "{{name}} löschen? Login, Graduierungen und Referenzen werden ebenfalls gelöscht. Das kann nicht rückgängig gemacht werden.",

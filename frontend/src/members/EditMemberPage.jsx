@@ -39,8 +39,8 @@ function EditMember() {
   if (loadError?.kind === ERROR_KINDS.notFound) return <NotFound message={t('members.detail.notFound')} />;
   if (loadError) return <ApiErrorMessage error={loadError} />;
 
-  // member-service sends the Role to Admins only, and has none for a Member without a login. A
-  // Former Member has neither.
+  // Only Admins change the Role (member-service also sends it to Instructors), and a Member
+  // without a login has none. A Former Member has neither.
   const former = isFormer(member);
   const withRole = isAdmin && Boolean(member.role) && !former;
   const own = member.id === memberId;

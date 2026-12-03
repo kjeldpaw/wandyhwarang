@@ -4,7 +4,8 @@ import { api, clubs, members } from '../test/memberService';
 import { renderApp } from '../test/renderApp';
 import { server } from '../test/server';
 
-// A Member's Role (member-service v1.5.0): only Admins see it and give it, never to themselves.
+// A Member's Role (member-service v1.5.0): only Admins give it, never to themselves. Admins and
+// Instructors see it (Instructors since member-service #74).
 
 const created = {
   ...members.kim,
@@ -199,8 +200,16 @@ test("the Member detail shows an Admin the Member's Role", async () => {
   expect(valueOf(personal, 'Rolle')).toBe('Instruktør');
 });
 
-test("the Member detail shows an Instructor no Role", async () => {
+// member-service #74 sends Instructors the Role of the Members of their own Clubs too.
+test("the Member detail shows an Instructor the Member's Role", async () => {
   renderApp(`/members/${members.mads.id}`, { as: 'instructor' });
+
+  const personal = await screen.findByRole('region', { name: 'Personlige oplysninger' });
+  expect(valueOf(personal, 'Rolle')).toBe('Medlem');
+});
+
+test('the Member detail shows a Plain Member no Role', async () => {
+  renderApp(`/members/${members.mads.id}`, { as: 'member' });
 
   const personal = await screen.findByRole('region', { name: 'Personlige oplysninger' });
   expect(within(personal).queryByText('Rolle')).not.toBeInTheDocument();

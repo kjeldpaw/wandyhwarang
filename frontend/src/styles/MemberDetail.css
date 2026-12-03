@@ -1,7 +1,8 @@
 /* The Member detail and Profile pages: titled sections, the graduation and reference forms,
    the examiner picker and the confirm panel. */
 
-.delete-member {
+.delete-member,
+.mark-former {
   margin-bottom: var(--space-4);
 }
 

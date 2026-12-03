@@ -57,6 +57,13 @@
       "removeClub": "Remove {{club}}",
       "lastClub": "A Member must belong to at least one Club. Add another Club before removing this one."
     },
+    "markFormer": {
+      "button": "Mark as Former",
+      "confirm": "Mark {{name}} as a Former Member? Their login and Guardian links are removed.",
+      "confirmButton": "Yes, mark as Former",
+      "forbidden": "You may not mark this Member as Former.",
+      "conflict": "The Member is already a Former Member."
+    },
     "delete": {
       "button": "Delete Member",
       "confirm": "Delete {{name}}? Their login, Graduations and References are deleted too. This cannot be undone.",
