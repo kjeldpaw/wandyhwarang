@@ -57,6 +57,13 @@
       "removeClub": "Fjern {{club}}",
       "lastClub": "Et medlem skal være i mindst én klub. Tilføj en anden klub, før du fjerner denne."
     },
+    "markFormer": {
+      "button": "Markér som tidligere medlem",
+      "confirm": "Markér {{name}} som tidligere medlem? Medlemmets login og forbindelser til værger fjernes.",
+      "confirmButton": "Ja, markér som tidligere medlem",
+      "forbidden": "Du må ikke markere dette medlem som tidligere medlem.",
+      "conflict": "Medlemmet er allerede et tidligere medlem."
+    },
     "delete": {
       "button": "Slet medlem",
       "confirm": "Slet {{name}}? Medlemmets login, gradueringer og referencer slettes også. Det kan ikke fortrydes.",

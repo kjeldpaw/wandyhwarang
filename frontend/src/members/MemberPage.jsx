@@ -13,6 +13,7 @@ import GiveLoginSection from './detail/GiveLoginSection';
 import GuardiansSection from './detail/GuardiansSection';
 import MakeActive from './detail/MakeActive';
 import GraduationsSection from './detail/GraduationsSection';
+import MarkFormer from './detail/MarkFormer';
 import PersonalDetailsSection from './detail/PersonalDetailsSection';
 import ReferencesSection from './detail/ReferencesSection';
 import SetupEmailSection from './detail/SetupEmailSection';
@@ -23,13 +24,14 @@ import '../styles/MemberDetail.css';
  * A Member's detail page (/members/:id). It loads the Member and lays out one section per
  * part of the record. Each section gets the Member and `onChange(updatedMember)`: every
  * member-service write on a Member resolves with the whole updated Member, so a section
- * that writes passes that result to onChange and the page re-renders all sections. Those
- * results carry no Role, so the page keeps the one it loaded. Instructors and Admins give a
- * Member without a login their own login here. Right after the Member is
+ * that writes passes that result to onChange and the page re-renders all sections. Most of
+ * those results carry no Role, so the page keeps the one it loaded while the Member has a login.
+ * Instructors and Admins give a Member without a login their own login here. Right after the Member is
  * created (router state `created: { id, email, setupEmailSent }` from /members/new) it says so,
  * and whether the Setup Email could be sent, until the person leaves the page. Instructors and
  * Admins send a Member's Setup Email again here. A Former Member's page is marked as Former and
  * has no login, Setup Email or Guardians: only personal details, Clubs, Graduations and References.
+ * Admins and Instructors mark an Active Member as Former here (see MarkFormer for who may).
  * Instructors and Admins make a Former Member Active again here, and the Active sections return.
  */
 export default function MemberPage() {
@@ -55,9 +57,13 @@ export default function MemberPage() {
   if (error?.kind === ERROR_KINDS.notFound) return <NotFound message={t('members.detail.notFound')} />;
   if (error) return <ApiErrorMessage error={error} />;
 
-  // A Member who just got a login has a Role; one without a login (and so without a Role) has none.
+  // Writes that leave the login alone answer without a Role, so the loaded one is kept. A Member
+  // who just got a login comes with their Role; one without a login (no email, or Former) has none,
+  // so Mark as Former and then Make Active without a login drop it.
   const former = isFormer(member);
-  const onChange = (updated) => setMember({ ...updated, role: updated.role ?? member.role });
+  const keepsRole = (updated) => updated.email && !isFormer(updated);
+  const onChange = (updated) =>
+    setMember({ ...updated, role: updated.role ?? (keepsRole(updated) ? member.role : undefined) });
   return (
     <article className="card member-detail">
       <h2>
@@ -70,6 +76,7 @@ export default function MemberPage() {
         </p>
       )}
       <DeleteMember member={member} />
+      {!former && <MarkFormer member={member} onChange={onChange} />}
       <MakeActive member={member} onChange={onChange} />
       <PersonalDetailsSection member={member} onChange={onChange} />
       {/* Gated here, not in GiveLoginSection: a Guardian gives a login too, on LookedAfterPage. */}

@@ -218,7 +218,14 @@ export const membersWithFormer = [...Object.values(members), ...Object.values(fo
 
 // Each Member's Role as Keycloak holds it (member-service v1.5.0): Ida is an Instructor, Anne an
 // Admin, everyone else a plain Member. GET /members/:id carries it for Admins only.
-export const roles = { [ida.id]: 'instructor', [people.admin.sub]: 'admin' };
+// Jens: a second Instructor, in Midtdjurs with Ida. Not in `members`, so lists stay as they were;
+// serve him with memberHandlers([...Object.values(members), jens]).
+export const jens = person('77777777-0000-0000-0000-000000000001', 'Jens', 'Jensen', {
+  address: { street: 'Skolevej 4', city: 'Kolind', zipCode: '8560' },
+  clubs: [clubs.midtdjurs],
+});
+
+export const roles = { [ida.id]: 'instructor', [jens.id]: 'instructor', [people.admin.sub]: 'admin' };
 export const roleOf = (member) => roles[member.id] ?? 'member';
 
 // An entry of member-service's Eligible list (GET /eligible?date=, v1.4.0): limited fields of a
@@ -364,8 +371,10 @@ export function memberHandlers(list = Object.values(members), externals = Object
       if (!caller) return unauthorised();
       const member = list.find((m) => m.id === params.id);
       if (!member || !visibleTo(caller, member, list)) return notFound();
-      // Admins get the Role, which a Member without a login (no email, or Former) doesn't have.
-      const withRole = caller.roles.includes('admin') && member.email && member.status !== 'FORMER';
+      // Admins and Instructors get the Role (member-service #74; an Instructor only sees Members of
+      // their own Clubs), which a Member without a login (no email, or Former) doesn't have.
+      const seesRoles = caller.roles.includes('admin') || caller.roles.includes('instructor');
+      const withRole = seesRoles && member.email && member.status !== 'FORMER';
       return HttpResponse.json(withRole ? { ...member, role: roleOf(member) } : member);
     }),
     // The caller's own Member record (member-service v1.2.0), or 404 if they have none, with the

@@ -121,7 +121,7 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
       list: () => request('GET', '/members'),
       /**
        * One Member: {id, firstName, lastName, address, phone, email, dateOfBirth, clubs, graduation, references,
-       * guardians, status, role?}. email is null for a Member without a login, who has no role either (role: Admins only).
+       * guardians, status, role?}. email is null for a Member without a login, who has no role either (role: Admins and Instructors only).
        * guardians: {id, firstName, lastName, email, phone}[]. status: 'ACTIVE' | 'FORMER'; a Former Member has no
        * login and no Role, and their email, if any, is only a contact address.
        */
@@ -152,6 +152,12 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
        * (409: has a login, or email in use)
        */
       giveLogin: (id, email) => request('POST', `${member(id)}/login`, { email }),
+      /**
+       * Instructor/Admin: makes an Active Member Former, ending their login and Guardian links -> the Former Member.
+       * Admins for anyone but themselves; Instructors for Plain Members and Members without a login in their own
+       * Clubs (403 otherwise; 409: already Former).
+       */
+      markFormer: (id) => request('POST', `${member(id)}/former`),
       /**
        * Instructor/Admin: makes a Former Member Active again -> Member (role for Admins and Instructors in their own
        * Clubs). With `email` they get a login with it and the Member has setupEmailSent; without one (no body) they get
