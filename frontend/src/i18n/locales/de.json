@@ -169,6 +169,16 @@
       "removeOne": "{{name}} als Betreuer entfernen",
       "notFound": "Kein Mitglied hat diese E-Mail.",
       "self": "Ein Mitglied kann nicht sein eigener Betreuer sein."
+    },
+    "makeActive": {
+      "title": "Aktiv machen",
+      "button": "Aktiv machen",
+      "done": "{{name}} ist wieder ein aktives Mitglied.",
+      "withLogin": "Login geben",
+      "doneWithLogin": "{{name}} ist wieder ein aktives Mitglied und hat jetzt ein Login. Eine E-Mail zum Festlegen des Passworts wurde an {{email}} gesendet.",
+      "doneNotSent": "{{name}} ist wieder ein aktives Mitglied und hat jetzt ein Login, aber die Einrichtungs-E-Mail an {{email}} konnte nicht gesendet werden. Sende sie mit „Einrichtungs-E-Mail erneut senden“ noch einmal.",
+      "emailCleared": "Ohne Login wird die gespeicherte E-Mail ({{email}}) gelöscht.",
+      "conflict": "Das Mitglied ist bereits aktiv, oder die E-Mail wird von jemand anderem verwendet."
     }
   },
   "eligible": {

@@ -152,6 +152,12 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
        * (409: has a login, or email in use)
        */
       giveLogin: (id, email) => request('POST', `${member(id)}/login`, { email }),
+      /**
+       * Instructor/Admin: makes a Former Member Active again -> Member (role for Admins and Instructors in their own
+       * Clubs). With `email` they get a login with it and the Member has setupEmailSent; without one (no body) they get
+       * no login and their stored email is cleared. 409: already Active, or email in use.
+       */
+      makeActive: (id, email) => request('POST', `${member(id)}/active`, email ? { email } : undefined),
       /** Instructor/Admin: sends the Member's Setup Email again; resolves with nothing (409: no login, 502: Keycloak failed) */
       sendSetupEmail: (id) => request('POST', `${member(id)}/setup-email`),
       /** Instructor/Admin: makes the Member with `email` (any Club) a Guardian of the Member -> Member (404: no such Member) */
