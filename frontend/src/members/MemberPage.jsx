@@ -17,15 +17,16 @@ import MarkFormer from './detail/MarkFormer';
 import PersonalDetailsSection from './detail/PersonalDetailsSection';
 import ReferencesSection from './detail/ReferencesSection';
 import SetupEmailSection from './detail/SetupEmailSection';
-import { fullName, isFormer, setupEmailFailed } from './member';
+import { fullName, isFormer, loginOutcomeText } from './member';
 import '../styles/MemberDetail.css';
 
 /**
  * A Member's detail page (/members/:id). It loads the Member and lays out one section per
  * part of the record. Each section gets the Member and `onChange(updatedMember)`: every
  * member-service write on a Member resolves with the whole updated Member, so a section
- * that writes passes that result to onChange and the page re-renders all sections. Most of
- * those results carry no Role, so the page keeps the one it loaded while the Member has a login.
+ * that writes passes that result to onChange and the page re-renders all sections. Only the writes
+ * that give a login (and the Role change) answer with the Role, so the page keeps the one it loaded
+ * while the Member has a login.
  * Instructors and Admins give a Member without a login their own login here. Right after the Member is
  * created (router state `created: { id, email, setupEmailSent }` from /members/new) it says so,
  * and whether the Setup Email could be sent, until the person leaves the page. Instructors and
@@ -99,9 +100,10 @@ export default function MemberPage() {
 }
 
 function createdMessage(t, created) {
-  const { email } = created;
   if (created.former) return t('members.detail.createdFormer');
-  if (!email) return t('members.detail.createdNoLogin');
-  if (setupEmailFailed(created)) return t('members.detail.createdNotSent', { email });
-  return t('members.detail.created', { email });
+  return loginOutcomeText(t, created, {
+    noLogin: 'members.detail.createdNoLogin',
+    notSent: 'members.detail.createdNotSent',
+    sent: 'members.detail.created',
+  });
 }

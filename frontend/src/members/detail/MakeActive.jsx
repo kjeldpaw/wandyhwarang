@@ -4,34 +4,49 @@ import ApiErrorMessage from '../../api/ApiErrorMessage';
 import { useApi } from '../../api/ApiProvider';
 import { useWrite } from '../../api/useWrite';
 import { useSession } from '../../auth/useSession';
-import { emailProblem, fullName, isFormer, setupEmailFailed } from '../member';
+import { emailProblem, fullName, isFormer, loginOutcomeText } from '../member';
 import Section from './Section';
 
 /**
  * Instructors and Admins: makes a Former Member Active again, optionally with a login (the
  * stored email filled in), and the updated Member goes to `onChange`, so the page shows the
  * Active sections. Afterwards it says so, and where the Setup Email went or that it couldn't be
- * sent, until the person leaves the page. Renders nothing for an Active Member it hasn't made Active.
+ * sent, while the Member stays Active and until the person leaves the page. Renders nothing
+ * else for an Active Member.
  */
 export default function MakeActive({ member, onChange }) {
   const { t } = useTranslation();
-  const api = useApi();
   const { isInstructor } = useSession();
+  // What was done, { email?, setupEmailSent? }, once the Member is Active.
+  const [done, setDone] = useState();
+
+  if (!isFormer(member))
+    return done ? (
+      <p role="status" className="notice">
+        {doneMessage(t, fullName(member), done)}
+      </p>
+    ) : null;
+  if (!isInstructor) return null;
+  // Mounted only while the Member is Former, so a Member marked as Former again gets a fresh form.
+  return (
+    <MakeActiveForm
+      member={member}
+      onChange={(updated, what) => {
+        setDone(what);
+        onChange(updated);
+      }}
+    />
+  );
+}
+
+function MakeActiveForm({ member, onChange }) {
+  const { t } = useTranslation();
+  const api = useApi();
   const id = useId();
   const [withLogin, setWithLogin] = useState(false);
   const [email, setEmail] = useState(member.email ?? '');
   const [problem, setProblem] = useState();
-  // What was done, { email?, setupEmailSent? }, once the Member is Active.
-  const [done, setDone] = useState();
   const { busy, error, run } = useWrite();
-
-  if (done)
-    return (
-      <p role="status" className="notice">
-        {doneMessage(t, fullName(member), done)}
-      </p>
-    );
-  if (!isInstructor || !isFormer(member)) return null;
 
   const submit = (event) => {
     event.preventDefault();
@@ -41,8 +56,7 @@ export default function MakeActive({ member, onChange }) {
     const login = withLogin ? email.trim() : undefined;
     run(async () => {
       const updated = await api.members.makeActive(member.id, login);
-      setDone({ email: login && (updated.email ?? login), setupEmailSent: updated.setupEmailSent });
-      onChange(updated);
+      onChange(updated, { email: login && (updated.email ?? login), setupEmailSent: updated.setupEmailSent });
     });
   };
 
@@ -76,6 +90,7 @@ export default function MakeActive({ member, onChange }) {
             {t(problem)}
           </span>
         )}
+        {/* One 409 text: member-service's "already Active" and "email in use" differ only in free text. */}
         <ApiErrorMessage
           error={error}
           messages={{ conflict: t('members.makeActive.conflict'), validation: t('members.form.invalidEmail') }}
@@ -90,8 +105,15 @@ export default function MakeActive({ member, onChange }) {
   );
 }
 
-function doneMessage(t, name, { email, setupEmailSent }) {
-  if (!email) return t('members.makeActive.done', { name });
-  if (setupEmailFailed({ setupEmailSent })) return t('members.makeActive.doneNotSent', { name, email });
-  return t('members.makeActive.doneWithLogin', { name, email });
+function doneMessage(t, name, done) {
+  return loginOutcomeText(
+    t,
+    done,
+    {
+      noLogin: 'members.makeActive.done',
+      notSent: 'members.makeActive.doneNotSent',
+      sent: 'members.makeActive.doneWithLogin',
+    },
+    { name },
+  );
 }

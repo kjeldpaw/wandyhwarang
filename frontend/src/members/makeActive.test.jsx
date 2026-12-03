@@ -8,7 +8,7 @@ import {
   membersWithFormer,
   setupEmailHandler,
 } from '../test/memberService';
-import { renderApp } from '../test/renderApp';
+import { onMakeActive, openMember, region } from '../test/memberPage';
 import { server } from '../test/server';
 
 // Making a Former Member Active again (wandyhwarang#46, member-service #75):
@@ -17,32 +17,6 @@ import { server } from '../test/server';
 const { bent, karen } = formerMembers;
 
 beforeEach(() => server.use(...memberHandlers(membersWithFormer)));
-
-// Records the body text of each POST /members/:id/active of `member` and answers with
-// `response(email)`: by default the Member made Active, with the login's email (or none) and,
-// with a login, the Role member-service sends to Admins and Instructors.
-function onMakeActive(member, response) {
-  const requests = [];
-  server.use(
-    http.post(api(`/members/${member.id}/active`), async ({ request }) => {
-      const body = await request.text();
-      requests.push(body);
-      const email = body ? JSON.parse(body).email : undefined;
-      if (response) return response(email);
-      const active = { ...member, status: 'ACTIVE', email: email ?? null };
-      return HttpResponse.json(email ? { ...active, role: 'member', setupEmailSent: true } : active);
-    }),
-  );
-  return requests;
-}
-
-async function openMember(member, as) {
-  const rendered = renderApp(`/members/${member.id}`, { as });
-  await screen.findByRole('heading', { level: 2, name: new RegExp(`^${member.firstName} ${member.lastName}`) });
-  return rendered;
-}
-
-const region = (name) => screen.queryByRole('region', { name });
 
 test('an Instructor makes a Former Member without an email Active, without a login', async () => {
   const requests = onMakeActive(karen);
@@ -164,4 +138,23 @@ test.each(['instructor', 'admin'])('an %s is not offered to make an Active Membe
   await openMember(members.mads, as);
   expect(region('Gør aktiv')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Gør aktiv' })).not.toBeInTheDocument();
+});
+
+test('a Member made Active and then marked as Former again is offered Make Active, not the old notice', async () => {
+  onMakeActive(karen);
+  server.use(
+    http.post(api(`/members/${karen.id}/former`), () => HttpResponse.json({ ...karen, status: 'FORMER', email: null })),
+  );
+  const { user } = await openMember(karen, 'instructor');
+
+  await user.click(within(region('Gør aktiv')).getByRole('button', { name: 'Gør aktiv' }));
+  expect(await screen.findByRole('status')).toHaveTextContent('Karen Dahl er aktivt medlem igen.');
+  await user.click(screen.getByRole('button', { name: 'Markér som tidligere medlem' }));
+  await user.click(screen.getByRole('button', { name: 'Ja, markér som tidligere medlem' }));
+
+  expect(await screen.findByRole('heading', { level: 2, name: 'Karen DahlTidligere medlem' })).toBeInTheDocument();
+  expect(screen.queryByText('Karen Dahl er aktivt medlem igen.')).not.toBeInTheDocument();
+  const section = region('Gør aktiv');
+  expect(within(section).getByRole('checkbox', { name: 'Giv login' })).not.toBeChecked();
+  expect(within(section).getByRole('button', { name: 'Gør aktiv' })).toBeInTheDocument();
 });

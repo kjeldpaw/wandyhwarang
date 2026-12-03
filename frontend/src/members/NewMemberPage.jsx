@@ -8,6 +8,7 @@ import { useWrite } from '../api/useWrite';
 import { useOwnClubs } from '../auth/useOwnClubs';
 import { useSession } from '../auth/useSession';
 import MemberForm, { personalDetailsOf } from './MemberForm';
+import { emailConflictText, STATUS } from './member';
 
 /**
  * /members/new: an Instructor or Admin registers a Member. With an email member-service gives
@@ -28,17 +29,17 @@ function NewMember() {
   // A new Member can join only the Clubs the Instructor works with (any Club for an Admin).
   const { data: clubs, error: loadError, loading } = useOwnClubs();
   const { busy, error, run } = useWrite();
-  // The status last sent, which decides what a 409 means.
-  const [former, setFormer] = useState(false);
+  // Whether the last create sent a Former Member, which decides what a 409 means.
+  const [sentAsFormer, setSentAsFormer] = useState(false);
 
   const create = (values) => {
-    const asFormer = values.status === 'FORMER';
-    setFormer(asFormer);
+    const asFormer = values.status === STATUS.former;
+    setSentAsFormer(asFormer);
     return run(async () => {
       // MemberForm gives a Role only through an Admin's Role select, and only to an Active Member
       // with an email; member-service makes every other new Member with a login a plain Member.
       const role = values.role ? { role: values.role } : {};
-      const status = asFormer ? { status: 'FORMER' } : {};
+      const status = asFormer ? { status: STATUS.former } : {};
       const member = await api.members.create({
         ...personalDetailsOf(values),
         clubIds: values.clubIds,
@@ -75,7 +76,7 @@ function NewMember() {
         >
           <ApiErrorMessage
             error={error}
-            messages={{ conflict: t(former ? 'members.form.formerDuplicateEmail' : 'members.form.duplicateEmail') }}
+            messages={{ conflict: emailConflictText(t, sentAsFormer, 'members.form.duplicateEmail') }}
           />
         </MemberForm>
       )}

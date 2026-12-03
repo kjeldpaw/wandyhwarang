@@ -8,7 +8,7 @@ import { useSession } from '../auth/useSession';
 import NotFound from '../NotFound';
 import EditPersonalDetails from './EditPersonalDetails';
 import { personalDetailsOf } from './MemberForm';
-import { isFormer } from './member';
+import { emailConflictText, isFormer } from './member';
 
 /**
  * /members/:id/edit: an Instructor or Admin edits a Member's personal details (not Clubs),
@@ -51,13 +51,8 @@ function EditMember() {
   // a contact address: it is changed or cleared directly, with no verification.
   const emailEditable = Boolean(member.email) && !own;
   const emailMode = former ? 'optional' : emailEditable ? 'required' : 'readOnly';
-  const emailHint = former
-    ? t('members.form.formerEmailHint')
-    : own
-      ? t('profile.emailHint')
-      : emailEditable
-        ? t('members.form.loginEmailHint')
-        : undefined;
+  // MemberForm describes a Former Member's email itself.
+  const emailHint = own ? t('profile.emailHint') : emailEditable ? t('members.form.loginEmailHint') : undefined;
   // The Role is a call of its own, made only when it changed; a failure of either stops here.
   const save = async (values) => {
     await api.members.update(id, personalDetailsOf(values));
@@ -70,7 +65,7 @@ function EditMember() {
       member={member}
       emailMode={emailMode}
       emailHint={emailHint}
-      errorMessages={{ conflict: t(former ? 'members.form.formerDuplicateEmail' : 'members.form.emailInUse') }}
+      errorMessages={{ conflict: emailConflictText(t, former, 'members.form.emailInUse') }}
       role={withRole ? { disabled: own, hint: own ? t('members.form.ownRole') : undefined } : undefined}
       draftKey={`member:${id}:edit`}
       save={save}
