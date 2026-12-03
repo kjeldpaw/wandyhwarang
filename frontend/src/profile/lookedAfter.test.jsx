@@ -128,9 +128,17 @@ test('a Guardian gives a Member they look after their own login', async () => {
 });
 
 test.each([
-  [false, 'Lea Lund har fået et login, men opsætningsmailen til lea@example.com kunne ikke sendes. Bed en instruktør eller admin om at sende den igen.'],
-  [true, 'Lea Lund har fået et login. Der er sendt en e-mail til lea@example.com om at vælge en adgangskode.'],
-])('a Guardian giving a login with setupEmailSent %s is told what happened', async (setupEmailSent, message) => {
+  [
+    'couldn’t be sent is told to ask an Instructor or Admin',
+    false,
+    'Lea Lund har fået et login, men opsætningsmailen til lea@example.com kunne ikke sendes. Bed en Instruktør eller Admin om at sende den igen.',
+  ],
+  [
+    'was sent is told where it went',
+    true,
+    'Lea Lund har fået et login. Der er sendt en e-mail til lea@example.com om at vælge en adgangskode.',
+  ],
+])('a Guardian giving a login whose Setup Email %s', async (_, setupEmailSent, message) => {
   withLea();
   server.use(
     http.post(api(`/profile/looked-after/${lea.id}/login`), async ({ request }) => {

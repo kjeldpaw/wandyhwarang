@@ -136,7 +136,7 @@
       "give": "Giv login",
       "given": "{{name}} har fået et login. Der er sendt en e-mail til {{email}} om at vælge en adgangskode.",
       "givenNotSent": "{{name}} har fået et login, men opsætningsmailen til {{email}} kunne ikke sendes. Send den igen med »Send opsætningsmail igen«.",
-      "givenNotSentAskInstructor": "{{name}} har fået et login, men opsætningsmailen til {{email}} kunne ikke sendes. Bed en instruktør eller admin om at sende den igen.",
+      "givenNotSentAskInstructor": "{{name}} har fået et login, men opsætningsmailen til {{email}} kunne ikke sendes. Bed en Instruktør eller Admin om at sende den igen.",
       "conflict": "Medlemmet har allerede et login, eller e-mailen er i brug."
     },
     "setupEmail": {

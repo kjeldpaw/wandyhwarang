@@ -68,7 +68,7 @@
       "noReferences": "No References.",
       "notFound": "This Member does not exist, or you do not have access to them.",
       "created": "Member created. An email to set a password has been sent to {{email}}.",
-      "createdNotSent": "Member created, but the setup email to {{email}} couldn't be sent. Send it again with “Send setup email again”.",
+      "createdNotSent": "Member created, but the Setup Email to {{email}} couldn't be sent. Send it again with “Send Setup Email again”.",
       "createdNoLogin": "Member created without a login."
     },
     "graduation": {
@@ -135,17 +135,17 @@
       "none": "{{name}} has no login.",
       "give": "Give login",
       "given": "{{name}} now has a login. An email to set a password has been sent to {{email}}.",
-      "givenNotSent": "{{name}} now has a login, but the setup email to {{email}} couldn't be sent. Send it again with “Send setup email again”.",
-      "givenNotSentAskInstructor": "{{name}} now has a login, but the setup email to {{email}} couldn't be sent. Ask an Instructor or Admin to send it again.",
+      "givenNotSent": "{{name}} now has a login, but the Setup Email to {{email}} couldn't be sent. Send it again with “Send Setup Email again”.",
+      "givenNotSentAskInstructor": "{{name}} now has a login, but the Setup Email to {{email}} couldn't be sent. Ask an Instructor or Admin to send it again.",
       "conflict": "The Member already has a login, or the email is in use."
     },
     "setupEmail": {
-      "title": "Setup email",
-      "about": "The setup email has a link to set a password and confirm the email. The current password keeps working until the link is used.",
-      "send": "Send setup email again",
-      "sent": "The setup email has been sent to {{email}}.",
-      "failed": "The setup email wasn't sent. Try again later.",
-      "noLogin": "The Member has no login, so there is no setup email to send."
+      "title": "Setup Email",
+      "about": "The Setup Email has a link to set a password and confirm the email. The current password keeps working until the link is used.",
+      "send": "Send Setup Email again",
+      "sent": "The Setup Email has been sent to {{email}}.",
+      "failed": "The Setup Email wasn't sent. Try again later.",
+      "noLogin": "The Member has no login, so there is no Setup Email to send."
     },
     "guardians": {
       "title": "Guardians",
