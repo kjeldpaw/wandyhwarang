@@ -240,7 +240,9 @@ test('an Admin adds a Former Member: no Role, an email that gives no login, and 
   await fillRequired(user);
   await user.click(screen.getByRole('button', { name: 'Opret medlem' }));
 
-  expect(await screen.findByRole('heading', { level: 2, name: 'Lotte Jensen' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { level: 2, name: /^Lotte Jensen/ })).toHaveTextContent(
+    'Lotte JensenTidligere medlem',
+  );
   expect(screen.getByRole('status')).toHaveTextContent('Tidligere medlem oprettet.');
   expect(requests).toEqual([
     {

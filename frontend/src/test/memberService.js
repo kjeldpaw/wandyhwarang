@@ -78,9 +78,17 @@ export const belts = Object.fromEntries(
 
 // An Examiner as member-service shows one on a Graduation or in the Examiner search (member-service
 // #59): a Member, or an External Examiner (a fixture with an `affiliation` field, see externalExaminers).
+// `former` marks a Former Member (member-service #73); it is always false for External Examiners.
 export const examinerOf = ({ id, firstName, lastName, ...rest }) => {
   const external = 'affiliation' in rest;
-  return { id, firstName, lastName, external, affiliation: external ? rest.affiliation : null };
+  return {
+    id,
+    firstName,
+    lastName,
+    external,
+    affiliation: external ? rest.affiliation : null,
+    former: rest.status === 'FORMER',
+  };
 };
 
 // A Graduation history, latest first: graduations({ date, belt, graduatedBy }, …older), where
