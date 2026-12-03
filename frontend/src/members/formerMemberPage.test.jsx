@@ -9,6 +9,7 @@ import {
   members,
   membersWithFormer,
 } from '../test/memberService';
+import { openMember, region } from '../test/memberPage';
 import { renderApp } from '../test/renderApp';
 import { server } from '../test/server';
 
@@ -17,15 +18,6 @@ import { server } from '../test/server';
 const { bent, karen } = formerMembers;
 
 beforeEach(() => server.use(...memberHandlers(membersWithFormer)));
-
-async function openMember(member, as = 'instructor') {
-  const rendered = renderApp(`/members/${member.id}`, { as });
-  await screen.findByRole('heading', {
-    level: 2,
-    name: new RegExp(`^${member.firstName} ${member.lastName}`),
-  });
-  return rendered;
-}
 
 test('a Former Member’s page is marked as Former', async () => {
   await openMember(bent);
@@ -36,8 +28,6 @@ test('an Active Member’s page has no Former mark', async () => {
   await openMember(members.mads);
   expect(screen.queryByText('Tidligere medlem')).not.toBeInTheDocument();
 });
-
-const region = (name) => screen.queryByRole('region', { name });
 
 test('a Former Member’s page has no Login, Setup Email or Guardians, and shows the contact email', async () => {
   await openMember(bent);
@@ -195,11 +185,8 @@ test('the Examiner picker and the Graduation history mark Former Members', async
   const chosen = within(form).getByRole('list', {
     name: 'Valgte eksaminatorer',
   });
-  expect(
-    within(chosen)
-      .getAllByRole('listitem')
-      .map((item) => item.firstChild.textContent),
-  ).toEqual(['Bent Holm (Tidligere medlem)']);
+  expect(within(chosen).getAllByRole('listitem')).toHaveLength(1);
+  expect(within(chosen).getByText('Bent Holm (Tidligere medlem)')).toBeInTheDocument();
   await user.click(within(form).getByRole('button', { name: 'Gem' }));
 
   expect(await within(section()).findByText('Nuværende bælte: 10. Kup')).toBeInTheDocument();

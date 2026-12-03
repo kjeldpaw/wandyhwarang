@@ -121,7 +121,8 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
       list: () => request('GET', '/members'),
       /**
        * One Member: {id, firstName, lastName, address, phone, email, dateOfBirth, clubs, graduation, references,
-       * guardians, status, role?}. email is null for a Member without a login, who has no role either (role: Admins and Instructors only).
+       * guardians, status, role?}. email is null for a Member without a login, who has no role either (role: Admins, and
+       * Instructors for Members of their own Clubs).
        * guardians: {id, firstName, lastName, email, phone}[]. status: 'ACTIVE' | 'FORMER'; a Former Member has no
        * login and no Role, and their email, if any, is only a contact address.
        */
@@ -148,7 +149,7 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
       /** -> Member (409: it is the Member's last Club) */
       removeClub: (id, clubId) => request('DELETE', `${member(id)}/clubs/${encodeURIComponent(clubId)}`),
       /**
-       * Instructor/Admin: gives a Member without a login one with `email` -> Member with setupEmailSent
+       * Instructor/Admin: gives a Member without a login one with `email` -> Member with setupEmailSent and role
        * (409: has a login, or email in use)
        */
       giveLogin: (id, email) => request('POST', `${member(id)}/login`, { email }),

@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { config } from '../config';
-import { byName } from '../members/member';
+import { byName, isFormer, STATUS } from '../members/member';
 import { people } from './keycloak';
 
 /*
@@ -87,7 +87,7 @@ export const examinerOf = ({ id, firstName, lastName, ...rest }) => {
     lastName,
     external,
     affiliation: external ? rest.affiliation : null,
-    former: rest.status === 'FORMER',
+    former: isFormer(rest),
   };
 };
 
@@ -119,7 +119,7 @@ const person = (id, firstName, lastName, rest) => ({
   graduation: null,
   references: [],
   guardians: [],
-  status: 'ACTIVE',
+  status: STATUS.active,
   ...rest,
 });
 
@@ -194,20 +194,20 @@ export const lea = person('99999999-9999-9999-9999-999999999999', 'Lea', 'Lund',
 //   per    Aarhus, not visible to Ida
 export const formerMembers = {
   bent: person('88888888-8888-8888-8888-888888888888', 'Bent', 'Holm', {
-    status: 'FORMER',
+    status: STATUS.former,
     email: 'bent.holm@example.com',
     address: { street: 'Vestergade 7', city: 'Randers', zipCode: '8900' },
     clubs: [clubs.randers],
     graduation: graduations({ date: '2012-05-01', belt: belts.kup3, graduatedBy: [ida] }),
   }),
   karen: person('88888888-0000-0000-0000-000000000002', 'Karen', 'Dahl', {
-    status: 'FORMER',
+    status: STATUS.former,
     email: null,
     address: { street: 'Bygaden 9', city: 'Kolind', zipCode: '8560' },
     clubs: [clubs.midtdjurs],
   }),
   per: person('88888888-0000-0000-0000-000000000003', 'Per', 'Aagaard', {
-    status: 'FORMER',
+    status: STATUS.former,
     email: null,
     address: { street: 'Nørregade 9', city: 'Aarhus', zipCode: '8000' },
     clubs: [clubs.aarhus],
@@ -217,7 +217,8 @@ export const formerMembers = {
 export const membersWithFormer = [...Object.values(members), ...Object.values(formerMembers)];
 
 // Each Member's Role as Keycloak holds it (member-service v1.5.0): Ida is an Instructor, Anne an
-// Admin, everyone else a plain Member. GET /members/:id carries it for Admins only.
+// Admin, everyone else a plain Member. GET /members/:id carries it for Admins and
+// Instructors (who only see Members of their own Clubs).
 // Jens: a second Instructor, in Midtdjurs with Ida. Not in `members`, so lists stay as they were;
 // serve him with memberHandlers([...Object.values(members), jens]).
 export const jens = person('77777777-0000-0000-0000-000000000001', 'Jens', 'Jensen', {
@@ -374,7 +375,7 @@ export function memberHandlers(list = Object.values(members), externals = Object
       // Admins and Instructors get the Role (member-service #74; an Instructor only sees Members of
       // their own Clubs), which a Member without a login (no email, or Former) doesn't have.
       const seesRoles = caller.roles.includes('admin') || caller.roles.includes('instructor');
-      const withRole = seesRoles && member.email && member.status !== 'FORMER';
+      const withRole = seesRoles && member.email && !isFormer(member);
       return HttpResponse.json(withRole ? { ...member, role: roleOf(member) } : member);
     }),
     // The caller's own Member record (member-service v1.2.0), or 404 if they have none, with the

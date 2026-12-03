@@ -10,6 +10,7 @@ import {
   members,
   membersWithFormer,
 } from '../test/memberService';
+import { detailOf, onMakeActive, region } from '../test/memberPage';
 import { renderApp } from '../test/renderApp';
 import { server } from '../test/server';
 
@@ -139,21 +140,7 @@ test('a Former Member has no Mark as Former', async () => {
   expect(markButton()).not.toBeInTheDocument();
 });
 
-// Make Active (#46) answers like member-service: with a login the Member has a Role, without one none.
-function onMakeActive(member) {
-  server.use(
-    http.post(api(`/members/${member.id}/active`), async ({ request }) => {
-      const email = request.headers.get('Content-Type') ? (await request.json()).email : null;
-      const active = { ...member, status: 'ACTIVE', email };
-      return HttpResponse.json(email ? { ...active, role: 'member', setupEmailSent: true } : active);
-    }),
-  );
-}
-
-const roleShown = () => {
-  const personal = screen.getByRole('region', { name: 'Personlige oplysninger' });
-  return within(personal).queryByText('Rolle')?.nextElementSibling.textContent;
-};
+const roleShown = () => detailOf(region('Personlige oplysninger'), 'Rolle');
 
 async function markFormer(user, name) {
   await user.click(await screen.findByRole('button', { name: 'Markér som tidligere medlem' }));

@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DraftRestored, useFormDraft } from '../api/formDraft';
-import { emailProblem, sortClubs } from './member';
+import { emailProblem, sortClubs, STATUS } from './member';
 import '../styles/MemberForm.css';
 
 // A Member's Role, lowest first: realm roles as member-service takes them.
@@ -19,7 +19,7 @@ export const formValuesOf = (member) => ({
   dateOfBirth: member?.dateOfBirth ?? '',
   clubIds: [],
   role: member?.role ?? 'member',
-  status: member?.status ?? 'ACTIVE',
+  status: member?.status ?? STATUS.active,
 });
 
 /** The personal details of a Member as member-service takes them (without Clubs). */
@@ -67,14 +67,14 @@ function validate(values, { withClubs, emailMode }) {
  *   Also on editing a Former Member, whose email is only a contact address.
  * - `'readOnly'` where the email, the Keycloak login, can't be changed, such as the Profile; a
  *   Member without a login then has no email field.
- * `emailHint` describes the email field, e.g. how to change it.
+ * `emailHint` describes the email field, e.g. how to change it; a Former Member's email (chosen
+ * with `statusChoice`, or of the Member edited) is described as a contact address instead.
  * `role` (Admins only) adds a Role select: `{ disabled, hint }`, e.g. disabled with a hint when
  * an Admin edits their own record. Only a Member with a login has a Role: with an optional email
  * the select is disabled while the email is blank, and the values then carry no `role`, as they
  * don't without a Role select. `onSubmit(values)` is called with valid form values only.
  * `statusChoice` (create only) adds an Active/Former choice, `values.status`: a Former Member gets
- * no login, so the form then has no Role select, its values carry no `role`, and the email
- * (optional) is described as a contact address.
+ * no login, so the form then has no Role select and its values carry no `role`.
  * `draftKey` (unique per form) keeps the values across a trip to the Keycloak login: if the
  * session is lost while `onSubmit` runs, the form comes back filled in, saying so, and waits
  * for the person to submit again.
@@ -139,8 +139,9 @@ export default function MemberForm({
     );
   };
 
-  // Only a Member with a login, which an optional email decides, has a Role. A Former Member has neither.
-  const former = statusChoice && values.status === 'FORMER';
+  // Only a Member with a login, which an optional email decides, has a Role. A Former Member (chosen,
+  // or the one edited) has neither.
+  const former = values.status === STATUS.former;
   const noLogin = former || (emailMode === 'optional' && !values.email.trim());
   const roleState = noLogin ? { disabled: true, hint: t('members.form.roleNeedsLogin') } : role;
 
@@ -158,7 +159,7 @@ export default function MemberForm({
       {statusChoice && (
         <fieldset className="form-group checkbox-group">
           <legend>{t('members.form.status')}</legend>
-          {['ACTIVE', 'FORMER'].map((status) => (
+          {[STATUS.active, STATUS.former].map((status) => (
             <label key={status} className="checkbox">
               <input
                 type="radio"
