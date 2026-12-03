@@ -176,6 +176,16 @@
       "removeOne": "Fjern {{name}} som værge",
       "notFound": "Der findes intet medlem med denne e-mail.",
       "self": "Et medlem kan ikke være sin egen værge."
+    },
+    "makeActive": {
+      "title": "Gør aktiv",
+      "button": "Gør aktiv",
+      "done": "{{name}} er aktivt medlem igen.",
+      "withLogin": "Giv login",
+      "doneWithLogin": "{{name}} er aktivt medlem igen og har fået et login. Der er sendt en e-mail til {{email}} om at vælge en adgangskode.",
+      "doneNotSent": "{{name}} er aktivt medlem igen og har fået et login, men opsætningsmailen til {{email}} kunne ikke sendes. Send den igen med »Send opsætningsmail igen«.",
+      "emailCleared": "Uden login bliver den gemte e-mail ({{email}}) slettet.",
+      "conflict": "Medlemmet er allerede aktivt, eller e-mailen er i brug af en anden."
     }
   },
   "eligible": {

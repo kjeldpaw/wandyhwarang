@@ -176,6 +176,16 @@
       "removeOne": "Remove {{name}} as Guardian",
       "notFound": "No Member has this email.",
       "self": "A Member can’t be their own Guardian."
+    },
+    "makeActive": {
+      "title": "Make Active",
+      "button": "Make Active",
+      "done": "{{name}} is an Active Member again.",
+      "withLogin": "Give login",
+      "doneWithLogin": "{{name}} is an Active Member again and now has a login. An email to set a password has been sent to {{email}}.",
+      "doneNotSent": "{{name}} is an Active Member again and now has a login, but the Setup Email to {{email}} couldn't be sent. Send it again with “Send Setup Email again”.",
+      "emailCleared": "Without a login, the stored email ({{email}}) is cleared.",
+      "conflict": "The Member is already Active, or the email is in use by someone else."
     }
   },
   "eligible": {

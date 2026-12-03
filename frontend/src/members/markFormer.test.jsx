@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import {
   api,
@@ -137,4 +137,59 @@ test('a Former Member has no Mark as Former', async () => {
 
   await screen.findByRole('heading', { level: 2, name: /^Bent Holm/ });
   expect(markButton()).not.toBeInTheDocument();
+});
+
+// Make Active (#46) answers like member-service: with a login the Member has a Role, without one none.
+function onMakeActive(member) {
+  server.use(
+    http.post(api(`/members/${member.id}/active`), async ({ request }) => {
+      const email = request.headers.get('Content-Type') ? (await request.json()).email : null;
+      const active = { ...member, status: 'ACTIVE', email };
+      return HttpResponse.json(email ? { ...active, role: 'member', setupEmailSent: true } : active);
+    }),
+  );
+}
+
+const roleShown = () => {
+  const personal = screen.getByRole('region', { name: 'Personlige oplysninger' });
+  return within(personal).queryByText('Rolle')?.nextElementSibling.textContent;
+};
+
+async function markFormer(user, name) {
+  await user.click(await screen.findByRole('button', { name: 'Markér som tidligere medlem' }));
+  await user.click(screen.getByRole('button', { name: 'Ja, markér som tidligere medlem' }));
+  await screen.findByRole('heading', { level: 2, name: `${name}Tidligere medlem` });
+}
+
+test('a Member marked Former and made Active again without a login shows no Role', async () => {
+  onMarkFormer();
+  onMakeActive(members.mads);
+  const { user } = renderApp(`/members/${members.mads.id}`, { as: 'instructor' });
+  await screen.findByRole('heading', { level: 2, name: 'Mads Medlem' });
+  expect(roleShown()).toBe('Medlem');
+
+  await markFormer(user, 'Mads Medlem');
+  const section = screen.getByRole('region', { name: 'Gør aktiv' });
+  await user.click(within(section).getByRole('button', { name: 'Gør aktiv' }));
+
+  expect(await screen.findByRole('heading', { level: 2, name: 'Mads Medlem' })).toBeInTheDocument();
+  expect(roleShown()).toBeUndefined();
+  expect(markButton()).toBeInTheDocument();
+});
+
+test('a Member marked Former and made Active again with a login shows the Role from the answer', async () => {
+  onMarkFormer();
+  onMakeActive(members.ida);
+  const { user } = renderApp(`/members/${members.ida.id}`, { as: 'admin' });
+  await screen.findByRole('heading', { level: 2, name: 'Ida Instruktør' });
+  expect(roleShown()).toBe('Instruktør');
+
+  await markFormer(user, 'Ida Instruktør');
+  const section = screen.getByRole('region', { name: 'Gør aktiv' });
+  await user.click(within(section).getByRole('checkbox', { name: 'Giv login' }));
+  await user.click(within(section).getByRole('button', { name: 'Gør aktiv' }));
+
+  expect(await screen.findByRole('heading', { level: 2, name: 'Ida Instruktør' })).toBeInTheDocument();
+  expect(roleShown()).toBe('Medlem');
+  expect(markButton()).toBeInTheDocument();
 });
