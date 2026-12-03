@@ -45,3 +45,6 @@ export function emailProblem(email, { optional = false } = {}) {
   if (!email.trim()) return optional ? undefined : 'members.form.required';
   return EMAIL.test(email.trim()) ? undefined : 'members.form.invalidEmail';
 }
+
+/** Whether a Member is a Former Member (member-service #72): no login, no Role, never Eligible. */
+export const isFormer = (member) => member?.status === 'FORMER';

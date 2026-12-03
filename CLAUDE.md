@@ -62,7 +62,9 @@ Graduering / Graduierung, Examiner = Eksaminator / Prüfer, External
 Examiner = Ekstern eksaminator / Externer Prüfer, Reference =
 Reference / Referenz, Instructor = Instruktør / Instruktor, Admin = Admin,
 Eligible = Berettiget / Berechtigt, Guardian = Værge / Betreuer, Setup
-Email = Opsætningsmail / Einrichtungs-E-Mail.
+Email = Opsætningsmail / Einrichtungs-E-Mail, Active Member = Aktivt
+medlem / Aktives Mitglied, Former Member = Tidligere medlem / Ehemaliges
+Mitglied.
 
 ## Layout and commands
 
@@ -103,7 +105,7 @@ Eksaminatorer, Admins only) lists, creates, edits and deletes External
 Examiners through member-service's `/external-examiners`. Tests live next to the
 code as `*.test.jsx`; `frontend/src/test/` holds the setup file, the render
 helper and the MSW handlers, with member-service fixtures (Clubs, Belts,
-Members, the Eligible list, External Examiners) in `frontend/src/test/memberService.js`.
+Members, Former Members, the Eligible list, External Examiners) in `frontend/src/test/memberService.js`.
 
 ## Deploy
 

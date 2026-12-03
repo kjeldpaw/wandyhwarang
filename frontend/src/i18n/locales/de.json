@@ -33,7 +33,14 @@
       "clubs": "Vereine",
       "belt": "Gürtel",
       "noBelt": "Kein Gürtel",
-      "none": "Keine Mitglieder gefunden."
+      "none": "Keine Mitglieder gefunden.",
+      "show": "Anzeigen",
+      "active": "Aktive Mitglieder",
+      "all": "Alle Mitglieder"
+    },
+    "status": {
+      "active": "Aktives Mitglied",
+      "former": "Ehemaliges Mitglied"
     },
     "fields": {
       "address": "Adresse",
@@ -69,7 +76,8 @@
       "notFound": "Dieses Mitglied gibt es nicht, oder du hast keinen Zugriff darauf.",
       "created": "Mitglied angelegt. Eine E-Mail zum Festlegen des Passworts wurde an {{email}} gesendet.",
       "createdNotSent": "Mitglied angelegt, aber die Einrichtungs-E-Mail an {{email}} konnte nicht gesendet werden. Sende sie mit „Einrichtungs-E-Mail erneut senden“ noch einmal.",
-      "createdNoLogin": "Mitglied ohne Login angelegt."
+      "createdNoLogin": "Mitglied ohne Login angelegt.",
+      "createdFormer": "Ehemaliges Mitglied angelegt."
     },
     "graduation": {
       "date": "Datum",
@@ -130,7 +138,10 @@
       "noEmailHint": "Ein Mitglied ohne E-Mail bekommt kein Login.",
       "roleNeedsLogin": "Nur ein Mitglied mit Login kann eine Rolle haben.",
       "loginEmailHint": "Die E-Mail ist das Login des Mitglieds. Wird sie geändert, erhält das Mitglied eine E-Mail, um die neue Adresse zu bestätigen.",
-      "emailInUse": "Eine andere Person hat diese E-Mail bereits."
+      "emailInUse": "Eine andere Person hat diese E-Mail bereits.",
+      "status": "Status",
+      "formerEmailHint": "Ein ehemaliges Mitglied bekommt kein Login. Die E-Mail dient nur dazu, es zu erreichen.",
+      "formerDuplicateEmail": "Ein anderes Mitglied hat diese E-Mail bereits."
     },
     "login": {
       "title": "Login",
