@@ -14,7 +14,8 @@ import GuardiansSection from './detail/GuardiansSection';
 import GraduationsSection from './detail/GraduationsSection';
 import PersonalDetailsSection from './detail/PersonalDetailsSection';
 import ReferencesSection from './detail/ReferencesSection';
-import { fullName } from './member';
+import SetupEmailSection from './detail/SetupEmailSection';
+import { fullName, setupEmailFailed } from './member';
 import '../styles/MemberDetail.css';
 
 /**
@@ -24,8 +25,9 @@ import '../styles/MemberDetail.css';
  * that writes passes that result to onChange and the page re-renders all sections. Those
  * results carry no Role, so the page keeps the one it loaded. Instructors and Admins give a
  * Member without a login their own login here. Right after the Member is
- * created (router state `created: { id, email }` from /members/new) it says so, until the
- * person leaves the page.
+ * created (router state `created: { id, email, setupEmailSent }` from /members/new) it says so,
+ * and whether the Setup Email could be sent, until the person leaves the page. Instructors and
+ * Admins send a Member's Setup Email again here.
  */
 export default function MemberPage() {
   const { t } = useTranslation();
@@ -57,19 +59,32 @@ export default function MemberPage() {
       <h2>{fullName(member)}</h2>
       {created?.id === member.id && (
         <p role="status" className="notice">
-          {created.email ? t('members.detail.created', { email: created.email }) : t('members.detail.createdNoLogin')}
+          {createdMessage(t, created)}
         </p>
       )}
       <DeleteMember member={member} />
       <PersonalDetailsSection member={member} onChange={onChange} />
       {/* Gated here, not in GiveLoginSection: a Guardian gives a login too, on LookedAfterPage. */}
       {isInstructor && (
-        <GiveLoginSection member={member} give={(email) => api.members.giveLogin(member.id, email)} onChange={onChange} />
+        <GiveLoginSection
+          member={member}
+          give={(email) => api.members.giveLogin(member.id, email)}
+          onChange={onChange}
+          canResend
+        />
       )}
+      {isInstructor && <SetupEmailSection member={member} />}
       <ClubsSection member={member} onChange={onChange} />
       <GuardiansSection member={member} onChange={onChange} />
       <GraduationsSection member={member} onChange={onChange} />
       <ReferencesSection member={member} onChange={onChange} />
     </article>
   );
+}
+
+function createdMessage(t, created) {
+  const { email } = created;
+  if (!email) return t('members.detail.createdNoLogin');
+  if (setupEmailFailed(created)) return t('members.detail.createdNotSent', { email });
+  return t('members.detail.created', { email });
 }

@@ -68,6 +68,7 @@
       "noReferences": "Keine Referenzen.",
       "notFound": "Dieses Mitglied gibt es nicht, oder du hast keinen Zugriff darauf.",
       "created": "Mitglied angelegt. Eine E-Mail zum Festlegen des Passworts wurde an {{email}} gesendet.",
+      "createdNotSent": "Mitglied angelegt, aber die Einrichtungs-E-Mail an {{email}} konnte nicht gesendet werden. Sende sie mit „Einrichtungs-E-Mail erneut senden“ noch einmal.",
       "createdNoLogin": "Mitglied ohne Login angelegt."
     },
     "graduation": {
@@ -134,7 +135,17 @@
       "none": "{{name}} hat kein Login.",
       "give": "Login geben",
       "given": "{{name}} hat jetzt ein Login. Eine E-Mail zum Festlegen des Passworts wurde an {{email}} gesendet.",
+      "givenNotSent": "{{name}} hat jetzt ein Login, aber die Einrichtungs-E-Mail an {{email}} konnte nicht gesendet werden. Sende sie mit „Einrichtungs-E-Mail erneut senden“ noch einmal.",
+      "givenNotSentAskInstructor": "{{name}} hat jetzt ein Login, aber die Einrichtungs-E-Mail an {{email}} konnte nicht gesendet werden. Bitte einen Instruktor oder Admin, sie erneut zu senden.",
       "conflict": "Das Mitglied hat bereits ein Login, oder die E-Mail wird schon verwendet."
+    },
+    "setupEmail": {
+      "title": "Einrichtungs-E-Mail",
+      "about": "Die Einrichtungs-E-Mail enthält einen Link, um ein Passwort festzulegen und die E-Mail zu bestätigen. Das aktuelle Passwort gilt weiter, bis der Link benutzt wird.",
+      "send": "Einrichtungs-E-Mail erneut senden",
+      "sent": "Die Einrichtungs-E-Mail wurde an {{email}} gesendet.",
+      "failed": "Die Einrichtungs-E-Mail wurde nicht gesendet. Versuche es später erneut.",
+      "noLogin": "Das Mitglied hat kein Login, daher gibt es keine Einrichtungs-E-Mail zu senden."
     },
     "guardians": {
       "title": "Betreuer",

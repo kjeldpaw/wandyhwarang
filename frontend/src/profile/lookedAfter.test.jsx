@@ -127,6 +127,36 @@ test('a Guardian gives a Member they look after their own login', async () => {
   expect(requests).toEqual([{ email: 'lea@example.com' }]);
 });
 
+test.each([
+  [
+    'couldn’t be sent is told to ask an Instructor or Admin',
+    false,
+    'Lea Lund har fået et login, men opsætningsmailen til lea@example.com kunne ikke sendes. Bed en Instruktør eller Admin om at sende den igen.',
+  ],
+  [
+    'was sent is told where it went',
+    true,
+    'Lea Lund har fået et login. Der er sendt en e-mail til lea@example.com om at vælge en adgangskode.',
+  ],
+])('a Guardian giving a login whose Setup Email %s', async (_, setupEmailSent, message) => {
+  withLea();
+  server.use(
+    http.post(api(`/profile/looked-after/${lea.id}/login`), async ({ request }) => {
+      const { email } = await request.json();
+      return HttpResponse.json({ ...lea, email, setupEmailSent });
+    }),
+  );
+  const { user } = renderApp(leaProfile, { as: 'member' });
+
+  const login = await screen.findByRole('region', { name: 'Login' });
+  await user.click(within(login).getByRole('button', { name: 'Giv login' }));
+  await user.type(within(login).getByLabelText('E-mail'), 'lea@example.com');
+  await user.click(within(login).getByRole('button', { name: 'Giv login' }));
+
+  expect(await screen.findByRole('status')).toHaveTextContent(message);
+  expect(screen.queryByRole('button', { name: 'Send opsætningsmail igen' })).not.toBeInTheDocument();
+});
+
 test('a looked-after Member who has a login is not offered one', async () => {
   server.use(...memberHandlers([...Object.values(members), { ...lea, email: 'lea@example.com' }]));
   renderApp(leaProfile, { as: 'member' });
