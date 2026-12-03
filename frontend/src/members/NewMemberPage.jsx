@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApi } from '../api/ApiProvider';
@@ -10,7 +11,8 @@ import MemberForm, { personalDetailsOf } from './MemberForm';
 
 /**
  * /members/new: an Instructor or Admin registers a Member. With an email member-service gives
- * them a login and sends their Setup Email; without one the Member has no login.
+ * them a login and sends their Setup Email; without one the Member has no login. A Former Member
+ * never gets a login: their email, if any, is only a contact address.
  */
 export default function NewMemberPage() {
   const { isInstructor } = useSession();
@@ -26,18 +28,29 @@ function NewMember() {
   // A new Member can join only the Clubs the Instructor works with (any Club for an Admin).
   const { data: clubs, error: loadError, loading } = useOwnClubs();
   const { busy, error, run } = useWrite();
+  // The status last sent, which decides what a 409 means.
+  const [former, setFormer] = useState(false);
 
-  const create = (values) =>
-    run(async () => {
-      // MemberForm gives a Role only through an Admin's Role select, and only with an email;
-      // member-service makes every other new Member with a login a plain Member.
+  const create = (values) => {
+    const asFormer = values.status === 'FORMER';
+    setFormer(asFormer);
+    return run(async () => {
+      // MemberForm gives a Role only through an Admin's Role select, and only to an Active Member
+      // with an email; member-service makes every other new Member with a login a plain Member.
       const role = values.role ? { role: values.role } : {};
-      const member = await api.members.create({ ...personalDetailsOf(values), clubIds: values.clubIds, ...role });
+      const status = asFormer ? { status: 'FORMER' } : {};
+      const member = await api.members.create({
+        ...personalDetailsOf(values),
+        clubIds: values.clubIds,
+        ...role,
+        ...status,
+      });
       // The Member's page says the Member was created, and where the Setup Email went, or that it
       // couldn't be sent (setupEmailSent: false; a missing one, from an older member-service, counts as sent).
       const { id, email, setupEmailSent } = member;
-      navigate(`/members/${id}`, { state: { created: { id, email, setupEmailSent } } });
+      navigate(`/members/${id}`, { state: { created: { id, email, setupEmailSent, former: asFormer } } });
     });
+  };
 
   return (
     <section className="card form-page">
@@ -54,12 +67,16 @@ function NewMember() {
           emailMode="optional"
           emailHint={t('members.form.noEmailHint')}
           role={isAdmin ? {} : undefined}
+          statusChoice
           draftKey="member:new"
           submitLabel={t('members.form.create')}
           onSubmit={create}
           busy={busy}
         >
-          <ApiErrorMessage error={error} messages={{ conflict: t('members.form.duplicateEmail') }} />
+          <ApiErrorMessage
+            error={error}
+            messages={{ conflict: t(former ? 'members.form.formerDuplicateEmail' : 'members.form.duplicateEmail') }}
+          />
         </MemberForm>
       )}
       <p className="page-actions">

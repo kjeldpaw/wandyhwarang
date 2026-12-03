@@ -33,7 +33,14 @@
       "clubs": "Klubber",
       "belt": "Bælte",
       "noBelt": "Intet bælte",
-      "none": "Ingen medlemmer matcher."
+      "none": "Ingen medlemmer matcher.",
+      "show": "Vis",
+      "active": "Aktive medlemmer",
+      "all": "Alle medlemmer"
+    },
+    "status": {
+      "active": "Aktivt medlem",
+      "former": "Tidligere medlem"
     },
     "fields": {
       "address": "Adresse",
@@ -69,7 +76,8 @@
       "notFound": "Medlemmet findes ikke, eller du har ikke adgang til det.",
       "created": "Medlem oprettet. Der er sendt en e-mail til {{email}} om at vælge en adgangskode.",
       "createdNotSent": "Medlem oprettet, men opsætningsmailen til {{email}} kunne ikke sendes. Send den igen med »Send opsætningsmail igen«.",
-      "createdNoLogin": "Medlem oprettet uden login."
+      "createdNoLogin": "Medlem oprettet uden login.",
+      "createdFormer": "Tidligere medlem oprettet."
     },
     "graduation": {
       "date": "Dato",
@@ -130,7 +138,10 @@
       "noEmailHint": "Et medlem uden e-mail får ikke noget login.",
       "roleNeedsLogin": "Kun et medlem med login kan få en rolle.",
       "loginEmailHint": "E-mailen er medlemmets login. Ændres den, får medlemmet en e-mail om at bekræfte den nye adresse.",
-      "emailInUse": "En anden person har allerede denne e-mail."
+      "emailInUse": "En anden person har allerede denne e-mail.",
+      "status": "Status",
+      "formerEmailHint": "Et tidligere medlem får ikke noget login. E-mailen bruges kun til at kontakte medlemmet.",
+      "formerDuplicateEmail": "Et andet medlem har allerede denne e-mail."
     },
     "login": {
       "title": "Login",

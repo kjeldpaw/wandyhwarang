@@ -6,9 +6,10 @@ import { useOwnClubs } from '../auth/useOwnClubs';
 import { useSession } from '../auth/useSession';
 import BeltName from '../belts/BeltName';
 import '../styles/MemberList.css';
-import { byName, currentBelt, fullName, sortClubs } from './member';
+import { byName, currentBelt, fullName, isFormer, sortClubs } from './member';
 
-function matches(member, { clubId, search }) {
+function matches(member, { all, clubId, search }) {
+  if (!all && isFormer(member)) return false;
   if (clubId && !member.clubs.some((club) => club.id === clubId)) return false;
   const text = search.trim().toLowerCase();
   return !text || fullName(member).toLowerCase().includes(text);
@@ -24,7 +25,12 @@ export default function MemberListPage() {
 function MemberList() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
-  const filter = { clubId: params.get('club') ?? '', search: params.get('q') ?? '' };
+  // Without status=all the list shows Active Members only.
+  const filter = {
+    all: params.get('status') === 'all',
+    clubId: params.get('club') ?? '',
+    search: params.get('q') ?? '',
+  };
   const list = useApiData((api) => api.members.list(), []);
   const ownClubs = useOwnClubs();
   const loading = list.loading || ownClubs.loading;
@@ -56,6 +62,13 @@ function MemberList() {
         </p>
       </div>
       <div className="filters">
+        <label>
+          {t('members.list.show')}{' '}
+          <select value={filter.all ? 'all' : ''} onChange={(event) => setFilter('status', event.target.value)}>
+            <option value="">{t('members.list.active')}</option>
+            <option value="all">{t('members.list.all')}</option>
+          </select>
+        </label>{' '}
         <label>
           {t('members.list.club')}{' '}
           <select value={filter.clubId} onChange={(event) => setFilter('club', event.target.value)}>
@@ -94,6 +107,7 @@ function MemberList() {
               <tr key={member.id}>
                 <td>
                   <Link to={`/members/${member.id}`}>{fullName(member)}</Link>
+                  {isFormer(member) && <span className="former-mark">{t('members.status.former')}</span>}
                 </td>
                 <td>{sortClubs(member.clubs).map((club) => club.name).join(', ')}</td>
                 <td>

@@ -121,13 +121,17 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
       list: () => request('GET', '/members'),
       /**
        * One Member: {id, firstName, lastName, address, phone, email, dateOfBirth, clubs, graduation, references,
-       * guardians, role?}. email is null for a Member without a login, who has no role either (role: Admins only).
-       * guardians: {id, firstName, lastName, email, phone}[]
+       * guardians, status, role?}. email is null for a Member without a login, who has no role either (role: Admins only).
+       * guardians: {id, firstName, lastName, email, phone}[]. status: 'ACTIVE' | 'FORMER'; a Former Member has no
+       * login and no Role, and their email, if any, is only a contact address.
        */
       get: (id) => request('GET', member(id)),
       /**
-       * {firstName, lastName, address{street, city, zipCode}, phone?, email?, dateOfBirth?, clubIds[], role?} -> Member
-       * (409: email exists; role is Admin only). With an email, the Member's setupEmailSent says whether the Setup Email went out. Without an email (null) the Member gets no login and no Role (400 with one).
+       * {firstName, lastName, address{street, city, zipCode}, phone?, email?, dateOfBirth?, clubIds[], role?, status?}
+       * -> Member (409: email exists; role is Admin only). status 'FORMER' (default 'ACTIVE') adds a Former Member:
+       * no login and no Setup Email whatever the email, and no Role (400 with one). For an Active Member: with an
+       * email, the Member's setupEmailSent says whether the Setup Email went out; without one (null) the Member gets
+       * no login and no Role (400 with one).
        */
       create: (body) => request('POST', '/members', body),
       /**

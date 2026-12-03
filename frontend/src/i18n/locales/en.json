@@ -33,7 +33,14 @@
       "clubs": "Clubs",
       "belt": "Belt",
       "noBelt": "No Belt",
-      "none": "No Members match."
+      "none": "No Members match.",
+      "show": "Show",
+      "active": "Active Members",
+      "all": "All Members"
+    },
+    "status": {
+      "active": "Active Member",
+      "former": "Former Member"
     },
     "fields": {
       "address": "Address",
@@ -69,7 +76,8 @@
       "notFound": "This Member does not exist, or you do not have access to them.",
       "created": "Member created. An email to set a password has been sent to {{email}}.",
       "createdNotSent": "Member created, but the Setup Email to {{email}} couldn't be sent. Send it again with “Send Setup Email again”.",
-      "createdNoLogin": "Member created without a login."
+      "createdNoLogin": "Member created without a login.",
+      "createdFormer": "Former Member created."
     },
     "graduation": {
       "date": "Date",
@@ -130,7 +138,10 @@
       "noEmailHint": "A Member without an email gets no login.",
       "roleNeedsLogin": "Only a Member with a login can have a Role.",
       "loginEmailHint": "The email is the Member's login. If it changes, the Member gets an email to confirm the new address.",
-      "emailInUse": "Another person already has this email."
+      "emailInUse": "Another person already has this email.",
+      "status": "Status",
+      "formerEmailHint": "A Former Member gets no login. The email is only for contacting them.",
+      "formerDuplicateEmail": "Another Member already has this email."
     },
     "login": {
       "title": "Login",

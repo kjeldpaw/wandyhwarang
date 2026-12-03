@@ -111,6 +111,7 @@ const person = (id, firstName, lastName, rest) => ({
   graduation: null,
   references: [],
   guardians: [],
+  status: 'ACTIVE',
   ...rest,
 });
 
@@ -176,6 +177,36 @@ export const lea = person('99999999-9999-9999-9999-999999999999', 'Lea', 'Lund',
   clubs: [clubs.randers],
   guardians: [guardianOf(members.mads)],
 });
+
+// Former Members (member-service #72): status FORMER, no login and no Role; an email is only a
+// contact address. Not in `members`, so lists stay as they were; serve them with
+// memberHandlers(membersWithFormer).
+//   bent   Randers, contact email, 3. Kup examined by Ida
+//   karen  Midtdjurs, no email
+//   per    Aarhus, not visible to Ida
+export const formerMembers = {
+  bent: person('88888888-8888-8888-8888-888888888888', 'Bent', 'Holm', {
+    status: 'FORMER',
+    email: 'bent.holm@example.com',
+    address: { street: 'Vestergade 7', city: 'Randers', zipCode: '8900' },
+    clubs: [clubs.randers],
+    graduation: graduations({ date: '2012-05-01', belt: belts.kup3, graduatedBy: [ida] }),
+  }),
+  karen: person('88888888-0000-0000-0000-000000000002', 'Karen', 'Dahl', {
+    status: 'FORMER',
+    email: null,
+    address: { street: 'Bygaden 9', city: 'Kolind', zipCode: '8560' },
+    clubs: [clubs.midtdjurs],
+  }),
+  per: person('88888888-0000-0000-0000-000000000003', 'Per', 'Aagaard', {
+    status: 'FORMER',
+    email: null,
+    address: { street: 'Nørregade 9', city: 'Aarhus', zipCode: '8000' },
+    clubs: [clubs.aarhus],
+  }),
+};
+// All Member fixtures, Active and Former: server.use(...memberHandlers(membersWithFormer)).
+export const membersWithFormer = [...Object.values(members), ...Object.values(formerMembers)];
 
 // Each Member's Role as Keycloak holds it (member-service v1.5.0): Ida is an Instructor, Anne an
 // Admin, everyone else a plain Member. GET /members/:id carries it for Admins only.
@@ -325,8 +356,8 @@ export function memberHandlers(list = Object.values(members), externals = Object
       if (!caller) return unauthorised();
       const member = list.find((m) => m.id === params.id);
       if (!member || !visibleTo(caller, member, list)) return notFound();
-      // Admins get the Role, which a Member without a login (no email) doesn't have.
-      const withRole = caller.roles.includes('admin') && member.email;
+      // Admins get the Role, which a Member without a login (no email, or Former) doesn't have.
+      const withRole = caller.roles.includes('admin') && member.email && member.status !== 'FORMER';
       return HttpResponse.json(withRole ? { ...member, role: roleOf(member) } : member);
     }),
     // The caller's own Member record (member-service v1.2.0), or 404 if they have none, with the

@@ -84,6 +84,7 @@ export default function MemberPage() {
 
 function createdMessage(t, created) {
   const { email } = created;
+  if (created.former) return t('members.detail.createdFormer');
   if (!email) return t('members.detail.createdNoLogin');
   if (setupEmailFailed(created)) return t('members.detail.createdNotSent', { email });
   return t('members.detail.created', { email });
