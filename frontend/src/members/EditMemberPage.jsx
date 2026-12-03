@@ -8,11 +8,13 @@ import { useSession } from '../auth/useSession';
 import NotFound from '../NotFound';
 import EditPersonalDetails from './EditPersonalDetails';
 import { personalDetailsOf } from './MemberForm';
+import { emailConflictText, isFormer } from './member';
 
 /**
  * /members/:id/edit: an Instructor or Admin edits a Member's personal details (not Clubs),
  * including the email of another Member with a login, which changes their login. An Admin also changes
- * the Member's Role, except their own.
+ * the Member's Role, except their own. A Former Member's email is a contact address, which
+ * Instructors and Admins change or clear with no verification.
  */
 export default function EditMemberPage() {
   const { isInstructor } = useSession();
@@ -37,19 +39,20 @@ function EditMember() {
   if (loadError?.kind === ERROR_KINDS.notFound) return <NotFound message={t('members.detail.notFound')} />;
   if (loadError) return <ApiErrorMessage error={loadError} />;
 
-  // member-service sends the Role to Admins only, and has none for a Member without a login.
-  const withRole = isAdmin && Boolean(member.role);
+  // Only Admins change the Role (member-service also sends it to Instructors), and a Member
+  // without a login has none. A Former Member has neither.
+  const former = isFormer(member);
+  const withRole = isAdmin && Boolean(member.role) && !former;
   const own = member.id === memberId;
 
   // The email is the login: member-service changes it in Keycloak too, and has the Member verify
   // it. A Member without a login has none to change (null); they are given a login instead. No
-  // one changes their own: an Admin does that, as for the Profile.
+  // one changes their own: an Admin does that, as for the Profile. A Former Member's email is only
+  // a contact address: it is changed or cleared directly, with no verification.
   const emailEditable = Boolean(member.email) && !own;
-  const emailHint = own
-    ? t('profile.emailHint')
-    : emailEditable
-      ? t('members.form.loginEmailHint')
-      : undefined;
+  const emailMode = former ? 'optional' : emailEditable ? 'required' : 'readOnly';
+  // MemberForm describes a Former Member's email itself.
+  const emailHint = own ? t('profile.emailHint') : emailEditable ? t('members.form.loginEmailHint') : undefined;
   // The Role is a call of its own, made only when it changed; a failure of either stops here.
   const save = async (values) => {
     await api.members.update(id, personalDetailsOf(values));
@@ -60,9 +63,9 @@ function EditMember() {
   return (
     <EditPersonalDetails
       member={member}
-      emailMode={emailEditable ? 'required' : 'readOnly'}
+      emailMode={emailMode}
       emailHint={emailHint}
-      errorMessages={{ conflict: t('members.form.emailInUse') }}
+      errorMessages={{ conflict: emailConflictText(t, former, 'members.form.emailInUse') }}
       role={withRole ? { disabled: own, hint: own ? t('members.form.ownRole') : undefined } : undefined}
       draftKey={`member:${id}:edit`}
       save={save}

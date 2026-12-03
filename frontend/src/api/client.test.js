@@ -146,3 +146,21 @@ test('examiners.search finds Examiners in any Club by name, with the text URL-en
 
   expect(seen).toMatchObject({ method: 'GET', url: api('/examiners?q=ole+h%26') });
 });
+
+test('members.makeActive sends no body and no Content-Type without an email, and { email } with one', async () => {
+  const seen = [];
+  server.use(
+    http.post(api(`/members/${id}/active`), async ({ request }) => {
+      seen.push({ contentType: request.headers.get('Content-Type'), body: await request.text() });
+      return HttpResponse.json(members.mads);
+    }),
+  );
+
+  await expect(client().members.makeActive(id)).resolves.toEqual(members.mads);
+  await expect(client().members.makeActive(id, 'mads@example.com')).resolves.toEqual(members.mads);
+
+  expect(seen).toEqual([
+    { contentType: null, body: '' },
+    { contentType: 'application/json', body: JSON.stringify({ email: 'mads@example.com' }) },
+  ]);
+});

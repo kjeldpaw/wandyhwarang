@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { api, belts, clubs, graduations, members } from '../test/memberService';
+import { api, belts, clubs, graduations, memberHandlers, members, membersWithFormer } from '../test/memberService';
 import { renderApp } from '../test/renderApp';
 import { server } from '../test/server';
 
@@ -74,6 +74,56 @@ test('an Admin sees the Members of all Clubs and can filter by any Club, offered
   await user.selectOptions(filter, 'Taekwondoklubben Hwa Rang Aarhus');
 
   expect(await listedNames()).toEqual(['Anne Admin', 'Sofie Berg']);
+});
+
+test('the list shows Active Members by default and every Member, Former Members marked, under All', async () => {
+  server.use(...memberHandlers(membersWithFormer));
+  const { user } = renderApp('/', { as: 'instructor' });
+
+  const show = await screen.findByRole('combobox', { name: 'Vis' });
+  expect(show).toHaveDisplayValue('Aktive medlemmer');
+  expect(await listedNames()).toEqual(['Ida Instruktør', 'Kim Larsen', 'Mads Medlem']);
+
+  await user.selectOptions(show, 'Alle medlemmer');
+
+  expect(await listedNames()).toEqual([
+    'Karen DahlTidligere medlem',
+    'Bent HolmTidligere medlem',
+    'Ida Instruktør',
+    'Kim Larsen',
+    'Mads Medlem',
+  ]);
+  const bent = screen.getByRole('row', { name: /Bent Holm/ });
+  expect(within(bent).getByRole('link', { name: 'Bent Holm' })).toBeInTheDocument();
+  expect(within(bent).getByText('Tidligere medlem')).toBeInTheDocument();
+  const mads = screen.getByRole('row', { name: /Mads Medlem/ });
+  expect(within(mads).queryByText('Tidligere medlem')).not.toBeInTheDocument();
+});
+
+test('All works together with the Club filter and the search', async () => {
+  server.use(...memberHandlers(membersWithFormer));
+  const { user } = renderApp('/', { as: 'instructor' });
+  await listedNames();
+
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Vis' }), 'Alle medlemmer');
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Klub' }), 'Midtdjurs Taekwondo Klub');
+  expect(await listedNames()).toEqual(['Karen DahlTidligere medlem', 'Ida Instruktør', 'Kim Larsen']);
+
+  await user.type(screen.getByRole('searchbox', { name: 'Søg på navn' }), 'dahl');
+  expect(await listedNames()).toEqual(['Karen DahlTidligere medlem']);
+
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Vis' }), 'Aktive medlemmer');
+  expect(await screen.findByText('Ingen medlemmer matcher.')).toBeInTheDocument();
+});
+
+test('the Active/All choice is kept in the URL with the other filters', async () => {
+  server.use(...memberHandlers(membersWithFormer));
+  renderApp(`/?status=all&club=${clubs.randers.id}&q=holm`, { as: 'instructor' });
+
+  expect(await listedNames()).toEqual(['Bent HolmTidligere medlem']);
+  expect(screen.getByRole('combobox', { name: 'Vis' })).toHaveDisplayValue('Alle medlemmer');
+  expect(screen.getByRole('combobox', { name: 'Klub' })).toHaveDisplayValue('Randers Taekwondo Klub');
+  expect(screen.getByRole('searchbox', { name: 'Søg på navn' })).toHaveValue('holm');
 });
 
 test('Belt names are shown normalised, and as returned when they have no Kup or Dan number', async () => {

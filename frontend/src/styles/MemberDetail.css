@@ -1,7 +1,8 @@
 /* The Member detail and Profile pages: titled sections, the graduation and reference forms,
    the examiner picker and the confirm panel. */
 
-.delete-member {
+.delete-member,
+.mark-former {
   margin-bottom: var(--space-4);
 }
 
@@ -296,4 +297,29 @@
     display: block;
     overflow-x: auto;
   }
+}
+
+/* Make Active: the login choice, the email when chosen, and the action, one under the other. */
+.make-active {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.make-active label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.make-active label.checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.make-active p {
+  margin: 0;
+  color: var(--color-muted);
 }

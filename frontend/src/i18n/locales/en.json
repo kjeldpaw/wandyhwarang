@@ -33,7 +33,14 @@
       "clubs": "Clubs",
       "belt": "Belt",
       "noBelt": "No Belt",
-      "none": "No Members match."
+      "none": "No Members match.",
+      "show": "Show",
+      "active": "Active Members",
+      "all": "All Members"
+    },
+    "status": {
+      "active": "Active Member",
+      "former": "Former Member"
     },
     "fields": {
       "address": "Address",
@@ -49,6 +56,13 @@
       "remove": "Remove",
       "removeClub": "Remove {{club}}",
       "lastClub": "A Member must belong to at least one Club. Add another Club before removing this one."
+    },
+    "markFormer": {
+      "button": "Mark as Former",
+      "confirm": "Mark {{name}} as a Former Member? Their login and Guardian links are removed.",
+      "confirmButton": "Yes, mark as Former",
+      "forbidden": "You may not mark this Member as Former.",
+      "conflict": "The Member is already a Former Member."
     },
     "delete": {
       "button": "Delete Member",
@@ -69,7 +83,8 @@
       "notFound": "This Member does not exist, or you do not have access to them.",
       "created": "Member created. An email to set a password has been sent to {{email}}.",
       "createdNotSent": "Member created, but the Setup Email to {{email}} couldn't be sent. Send it again with “Send Setup Email again”.",
-      "createdNoLogin": "Member created without a login."
+      "createdNoLogin": "Member created without a login.",
+      "createdFormer": "Former Member created."
     },
     "graduation": {
       "date": "Date",
@@ -130,7 +145,10 @@
       "noEmailHint": "A Member without an email gets no login.",
       "roleNeedsLogin": "Only a Member with a login can have a Role.",
       "loginEmailHint": "The email is the Member's login. If it changes, the Member gets an email to confirm the new address.",
-      "emailInUse": "Another person already has this email."
+      "emailInUse": "Another person already has this email.",
+      "status": "Status",
+      "formerEmailHint": "A Former Member gets no login. The email is only for contacting them.",
+      "formerDuplicateEmail": "Another Member already has this email."
     },
     "login": {
       "title": "Login",
@@ -158,6 +176,16 @@
       "removeOne": "Remove {{name}} as Guardian",
       "notFound": "No Member has this email.",
       "self": "A Member can’t be their own Guardian."
+    },
+    "makeActive": {
+      "title": "Make Active",
+      "button": "Make Active",
+      "done": "{{name}} is an Active Member again.",
+      "withLogin": "Give login",
+      "doneWithLogin": "{{name}} is an Active Member again and now has a login. An email to set a password has been sent to {{email}}.",
+      "doneNotSent": "{{name}} is an Active Member again and now has a login, but the Setup Email to {{email}} couldn't be sent. Send it again with “Send Setup Email again”.",
+      "emailCleared": "Without a login, the stored email ({{email}}) is cleared.",
+      "conflict": "The Member is already Active, or the email is in use by someone else."
     }
   },
   "eligible": {

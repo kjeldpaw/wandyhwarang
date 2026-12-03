@@ -18,15 +18,15 @@ const created = {
   references: null,
 };
 
-// Records the body of the next POST /members and answers with `response`.
-function onCreate(response = () => HttpResponse.json(created, { status: 201 })) {
+// Records the body of the next POST /members and answers with `response`; GET then serves `member`.
+function onCreate(response = () => HttpResponse.json(created, { status: 201 }), member = created) {
   const requests = [];
   server.use(
     http.post(api('/members'), async ({ request }) => {
       requests.push(await request.json());
       return response();
     }),
-    http.get(api(`/members/${created.id}`), () => HttpResponse.json({ ...created, references: [] })),
+    http.get(api(`/members/${member.id}`), () => HttpResponse.json({ ...member, references: [] })),
   );
   return requests;
 }
@@ -218,6 +218,73 @@ test('an email that already has a login tells the Instructor to contact an Admin
   );
   expect(screen.getByRole('heading', { level: 2, name: 'Nyt medlem' })).toBeInTheDocument();
   expect(screen.getByLabelText('Fornavn')).toHaveValue('Lotte');
+});
+
+// Lotte as a Former Member: member-service keeps her email as a contact address.
+const createdFormer = { ...created, status: 'FORMER' };
+
+test('an Admin adds a Former Member: no Role, an email that gives no login, and status FORMER sent', async () => {
+  const requests = onCreate(() => HttpResponse.json(createdFormer, { status: 201 }), createdFormer);
+  const { user } = renderApp('/members/new', { as: 'admin' });
+  await screen.findByRole('checkbox', { name: 'Randers Taekwondo Klub' });
+
+  const status = screen.getByRole('group', { name: 'Status' });
+  expect(within(status).getByRole('radio', { name: 'Aktivt medlem' })).toBeChecked();
+  expect(screen.getByLabelText('Rolle')).toBeInTheDocument();
+
+  await user.click(within(status).getByRole('radio', { name: 'Tidligere medlem' }));
+  expect(screen.queryByLabelText('Rolle')).not.toBeInTheDocument();
+  expect(screen.getByLabelText('E-mail (valgfri)')).toHaveAccessibleDescription(
+    'Et tidligere medlem får ikke noget login. E-mailen bruges kun til at kontakte medlemmet.',
+  );
+  await fillRequired(user);
+  await user.click(screen.getByRole('button', { name: 'Opret medlem' }));
+
+  expect(await screen.findByRole('heading', { level: 2, name: /^Lotte Jensen/ })).toHaveTextContent(
+    'Lotte JensenTidligere medlem',
+  );
+  expect(screen.getByRole('status')).toHaveTextContent('Tidligere medlem oprettet.');
+  expect(requests).toEqual([
+    {
+      firstName: 'Lotte',
+      lastName: 'Jensen',
+      address: { street: 'Havnegade 4', city: 'Randers', zipCode: '8900' },
+      phone: null,
+      email: 'lotte@example.com',
+      dateOfBirth: null,
+      clubIds: [clubs.randers.id],
+      status: 'FORMER',
+    },
+  ]);
+});
+
+test('an Instructor adds a Former Member without an email', async () => {
+  const noEmail = { ...createdFormer, email: null };
+  const requests = onCreate(() => HttpResponse.json(noEmail, { status: 201 }), noEmail);
+  const { user } = renderApp('/members/new', { as: 'instructor' });
+  await screen.findByRole('checkbox', { name: 'Randers Taekwondo Klub' });
+
+  await user.click(screen.getByRole('radio', { name: 'Tidligere medlem' }));
+  await fillRequired(user);
+  await user.clear(screen.getByLabelText('E-mail (valgfri)'));
+  await user.click(screen.getByRole('button', { name: 'Opret medlem' }));
+
+  expect(await screen.findByRole('status')).toHaveTextContent('Tidligere medlem oprettet.');
+  expect(requests).toEqual([expect.objectContaining({ email: null, status: 'FORMER' })]);
+  expect(requests[0]).not.toHaveProperty('role');
+});
+
+test('a Former Member whose email another Member has is refused with a translated message', async () => {
+  onCreate(() => HttpResponse.json({ message: 'Email already in use' }, { status: 409 }));
+  const { user } = renderApp('/members/new', { as: 'instructor' });
+  await screen.findByRole('checkbox', { name: 'Randers Taekwondo Klub' });
+
+  await user.click(screen.getByRole('radio', { name: 'Tidligere medlem' }));
+  await fillRequired(user);
+  await user.click(screen.getByRole('button', { name: 'Opret medlem' }));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Et andet medlem har allerede denne e-mail.');
+  expect(screen.getByRole('heading', { level: 2, name: 'Nyt medlem' })).toBeInTheDocument();
 });
 
 test("an Instructor edits a Member's personal details and returns to the detail page", async () => {

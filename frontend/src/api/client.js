@@ -121,13 +121,18 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
       list: () => request('GET', '/members'),
       /**
        * One Member: {id, firstName, lastName, address, phone, email, dateOfBirth, clubs, graduation, references,
-       * guardians, role?}. email is null for a Member without a login, who has no role either (role: Admins only).
-       * guardians: {id, firstName, lastName, email, phone}[]
+       * guardians, status, role?}. email is null for a Member without a login, who has no role either (role: Admins, and
+       * Instructors for Members of their own Clubs).
+       * guardians: {id, firstName, lastName, email, phone}[]. status: 'ACTIVE' | 'FORMER'; a Former Member has no
+       * login and no Role, and their email, if any, is only a contact address.
        */
       get: (id) => request('GET', member(id)),
       /**
-       * {firstName, lastName, address{street, city, zipCode}, phone?, email?, dateOfBirth?, clubIds[], role?} -> Member
-       * (409: email exists; role is Admin only). With an email, the Member's setupEmailSent says whether the Setup Email went out. Without an email (null) the Member gets no login and no Role (400 with one).
+       * {firstName, lastName, address{street, city, zipCode}, phone?, email?, dateOfBirth?, clubIds[], role?, status?}
+       * -> Member (409: email exists; role is Admin only). status 'FORMER' (default 'ACTIVE') adds a Former Member:
+       * no login and no Setup Email whatever the email, and no Role (400 with one). For an Active Member: with an
+       * email, the Member's setupEmailSent says whether the Setup Email went out; without one (null) the Member gets
+       * no login and no Role (400 with one).
        */
       create: (body) => request('POST', '/members', body),
       /**
@@ -144,10 +149,22 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
       /** -> Member (409: it is the Member's last Club) */
       removeClub: (id, clubId) => request('DELETE', `${member(id)}/clubs/${encodeURIComponent(clubId)}`),
       /**
-       * Instructor/Admin: gives a Member without a login one with `email` -> Member with setupEmailSent
+       * Instructor/Admin: gives a Member without a login one with `email` -> Member with setupEmailSent and role
        * (409: has a login, or email in use)
        */
       giveLogin: (id, email) => request('POST', `${member(id)}/login`, { email }),
+      /**
+       * Instructor/Admin: makes an Active Member Former, ending their login and Guardian links -> the Former Member.
+       * Admins for anyone but themselves; Instructors for Plain Members and Members without a login in their own
+       * Clubs (403 otherwise; 409: already Former).
+       */
+      markFormer: (id) => request('POST', `${member(id)}/former`),
+      /**
+       * Instructor/Admin: makes a Former Member Active again -> Member (role for Admins and Instructors in their own
+       * Clubs). With `email` they get a login with it and the Member has setupEmailSent; without one (no body) they get
+       * no login and their stored email is cleared. 409: already Active, or email in use.
+       */
+      makeActive: (id, email) => request('POST', `${member(id)}/active`, email ? { email } : undefined),
       /** Instructor/Admin: sends the Member's Setup Email again; resolves with nothing (409: no login, 502: Keycloak failed) */
       sendSetupEmail: (id) => request('POST', `${member(id)}/setup-email`),
       /** Instructor/Admin: makes the Member with `email` (any Club) a Guardian of the Member -> Member (404: no such Member) */

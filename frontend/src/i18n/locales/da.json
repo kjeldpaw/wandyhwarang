@@ -33,7 +33,14 @@
       "clubs": "Klubber",
       "belt": "Bælte",
       "noBelt": "Intet bælte",
-      "none": "Ingen medlemmer matcher."
+      "none": "Ingen medlemmer matcher.",
+      "show": "Vis",
+      "active": "Aktive medlemmer",
+      "all": "Alle medlemmer"
+    },
+    "status": {
+      "active": "Aktivt medlem",
+      "former": "Tidligere medlem"
     },
     "fields": {
       "address": "Adresse",
@@ -49,6 +56,13 @@
       "remove": "Fjern",
       "removeClub": "Fjern {{club}}",
       "lastClub": "Et medlem skal være i mindst én klub. Tilføj en anden klub, før du fjerner denne."
+    },
+    "markFormer": {
+      "button": "Markér som tidligere medlem",
+      "confirm": "Markér {{name}} som tidligere medlem? Medlemmets login og forbindelser til værger fjernes.",
+      "confirmButton": "Ja, markér som tidligere medlem",
+      "forbidden": "Du må ikke markere dette medlem som tidligere medlem.",
+      "conflict": "Medlemmet er allerede et tidligere medlem."
     },
     "delete": {
       "button": "Slet medlem",
@@ -69,7 +83,8 @@
       "notFound": "Medlemmet findes ikke, eller du har ikke adgang til det.",
       "created": "Medlem oprettet. Der er sendt en e-mail til {{email}} om at vælge en adgangskode.",
       "createdNotSent": "Medlem oprettet, men opsætningsmailen til {{email}} kunne ikke sendes. Send den igen med »Send opsætningsmail igen«.",
-      "createdNoLogin": "Medlem oprettet uden login."
+      "createdNoLogin": "Medlem oprettet uden login.",
+      "createdFormer": "Tidligere medlem oprettet."
     },
     "graduation": {
       "date": "Dato",
@@ -130,7 +145,10 @@
       "noEmailHint": "Et medlem uden e-mail får ikke noget login.",
       "roleNeedsLogin": "Kun et medlem med login kan få en rolle.",
       "loginEmailHint": "E-mailen er medlemmets login. Ændres den, får medlemmet en e-mail om at bekræfte den nye adresse.",
-      "emailInUse": "En anden person har allerede denne e-mail."
+      "emailInUse": "En anden person har allerede denne e-mail.",
+      "status": "Status",
+      "formerEmailHint": "Et tidligere medlem får ikke noget login. E-mailen bruges kun til at kontakte medlemmet.",
+      "formerDuplicateEmail": "Et andet medlem har allerede denne e-mail."
     },
     "login": {
       "title": "Login",
@@ -158,6 +176,16 @@
       "removeOne": "Fjern {{name}} som værge",
       "notFound": "Der findes intet medlem med denne e-mail.",
       "self": "Et medlem kan ikke være sin egen værge."
+    },
+    "makeActive": {
+      "title": "Gør aktiv",
+      "button": "Gør aktiv",
+      "done": "{{name}} er aktivt medlem igen.",
+      "withLogin": "Giv login",
+      "doneWithLogin": "{{name}} er aktivt medlem igen og har fået et login. Der er sendt en e-mail til {{email}} om at vælge en adgangskode.",
+      "doneNotSent": "{{name}} er aktivt medlem igen og har fået et login, men opsætningsmailen til {{email}} kunne ikke sendes. Send den igen med »Send opsætningsmail igen«.",
+      "emailCleared": "Uden login bliver den gemte e-mail ({{email}}) slettet.",
+      "conflict": "Medlemmet er allerede aktivt, eller e-mailen er i brug af en anden."
     }
   },
   "eligible": {
