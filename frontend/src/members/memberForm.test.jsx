@@ -76,6 +76,43 @@ test('an Instructor creates a Member from the Member list and lands on their det
   ]);
 });
 
+test('a new Member whose Setup Email failed is created, with the way to send it again', async () => {
+  onCreate(() => HttpResponse.json({ ...created, setupEmailSent: false }, { status: 201 }));
+  const sent = [];
+  server.use(
+    http.post(api(`/members/${created.id}/setup-email`), () => {
+      sent.push(created.id);
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+  const { user } = renderApp('/members/new', { as: 'instructor' });
+  await screen.findByRole('checkbox', { name: 'Randers Taekwondo Klub' });
+  await fillRequired(user);
+  await user.click(screen.getByRole('button', { name: 'Opret medlem' }));
+
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'Medlem oprettet, men opsætningsmailen til lotte@example.com kunne ikke sendes. Send den igen med »Send opsætningsmail igen«.',
+  );
+  const section = screen.getByRole('region', { name: 'Opsætningsmail' });
+  await user.click(within(section).getByRole('button', { name: 'Send opsætningsmail igen' }));
+  expect(await within(section).findByRole('status')).toHaveTextContent(
+    'Opsætningsmailen er sendt til lotte@example.com.',
+  );
+  expect(sent).toEqual([created.id]);
+});
+
+test('a new Member whose Setup Email was sent gets today’s message', async () => {
+  onCreate(() => HttpResponse.json({ ...created, setupEmailSent: true }, { status: 201 }));
+  const { user } = renderApp('/members/new', { as: 'instructor' });
+  await screen.findByRole('checkbox', { name: 'Randers Taekwondo Klub' });
+  await fillRequired(user);
+  await user.click(screen.getByRole('button', { name: 'Opret medlem' }));
+
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'Medlem oprettet. Der er sendt en e-mail til lotte@example.com om at vælge en adgangskode.',
+  );
+});
+
 test('the Member created message goes away once the Instructor leaves the page', async () => {
   onCreate();
   const { user } = renderApp('/members/new', { as: 'instructor' });

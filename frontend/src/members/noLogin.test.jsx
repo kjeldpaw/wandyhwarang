@@ -150,6 +150,51 @@ test('an Instructor gives a Member without a login their own login', async () =>
   expect(requests).toEqual([{ email: 'lea@example.com' }]);
 });
 
+test.each(['instructor', 'admin'])(
+  'an %s giving a login whose Setup Email failed is told so, and can send it again',
+  async (as) => {
+    const requests = onGiveLogin((email) => HttpResponse.json({ ...lea, email, setupEmailSent: false }));
+    const sent = [];
+    server.use(
+      http.post(api(`/members/${lea.id}/setup-email`), () => {
+        sent.push(lea.id);
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const { user } = renderApp(`/members/${lea.id}`, { as });
+
+    const login = await screen.findByRole('region', { name: 'Login' });
+    await user.click(within(login).getByRole('button', { name: 'Giv login' }));
+    await user.type(within(login).getByLabelText('E-mail'), 'lea@example.com');
+    await user.click(within(login).getByRole('button', { name: 'Giv login' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Lea Lund har fået et login, men opsætningsmailen til lea@example.com kunne ikke sendes. Send den igen med »Send opsætningsmail igen«.',
+    );
+    const section = screen.getByRole('region', { name: 'Opsætningsmail' });
+    await user.click(within(section).getByRole('button', { name: 'Send opsætningsmail igen' }));
+    expect(await within(section).findByRole('status')).toHaveTextContent(
+      'Opsætningsmailen er sendt til lea@example.com.',
+    );
+    expect(requests).toEqual([{ email: 'lea@example.com' }]);
+    expect(sent).toEqual([lea.id]);
+  },
+);
+
+test('giving a login whose Setup Email was sent says where it went', async () => {
+  onGiveLogin((email) => HttpResponse.json({ ...lea, email, setupEmailSent: true }));
+  const { user } = renderApp(`/members/${lea.id}`, { as: 'instructor' });
+
+  const login = await screen.findByRole('region', { name: 'Login' });
+  await user.click(within(login).getByRole('button', { name: 'Giv login' }));
+  await user.type(within(login).getByLabelText('E-mail'), 'lea@example.com');
+  await user.click(within(login).getByRole('button', { name: 'Giv login' }));
+
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'Lea Lund har fået et login. Der er sendt en e-mail til lea@example.com om at vælge en adgangskode.',
+  );
+});
+
 test('a Member with a login is not offered to give them one', async () => {
   renderApp(`/members/${members.mads.id}`, { as: 'instructor' });
 

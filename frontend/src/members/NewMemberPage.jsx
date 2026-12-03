@@ -10,7 +10,7 @@ import MemberForm, { personalDetailsOf } from './MemberForm';
 
 /**
  * /members/new: an Instructor or Admin registers a Member. With an email member-service gives
- * them a login and sends a set-password email; without one the Member has no login.
+ * them a login and sends their Setup Email; without one the Member has no login.
  */
 export default function NewMemberPage() {
   const { isInstructor } = useSession();
@@ -33,8 +33,10 @@ function NewMember() {
       // member-service makes every other new Member with a login a plain Member.
       const role = values.role ? { role: values.role } : {};
       const member = await api.members.create({ ...personalDetailsOf(values), clubIds: values.clubIds, ...role });
-      // The Member's page says the Member was created, and where the setup email went.
-      navigate(`/members/${member.id}`, { state: { created: { id: member.id, email: member.email } } });
+      // The Member's page says the Member was created, and where the Setup Email went, or that it
+      // couldn't be sent (setupEmailSent: false; a missing one, from an older member-service, counts as sent).
+      const { id, email, setupEmailSent } = member;
+      navigate(`/members/${id}`, { state: { created: { id, email, setupEmailSent } } });
     });
 
   return (

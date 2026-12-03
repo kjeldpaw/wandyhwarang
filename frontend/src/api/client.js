@@ -127,7 +127,7 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
       get: (id) => request('GET', member(id)),
       /**
        * {firstName, lastName, address{street, city, zipCode}, phone?, email?, dateOfBirth?, clubIds[], role?} -> Member
-       * (409: email exists; role is Admin only). Without an email (null) the Member gets no login and no Role (400 with one).
+       * (409: email exists; role is Admin only). With an email, the Member's setupEmailSent says whether the Setup Email went out. Without an email (null) the Member gets no login and no Role (400 with one).
        */
       create: (body) => request('POST', '/members', body),
       /** Same as create without clubIds and role; the email is ignored, it can't change -> Member */
@@ -140,8 +140,13 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
       addClub: (id, clubId) => request('PUT', `${member(id)}/clubs/${encodeURIComponent(clubId)}`),
       /** -> Member (409: it is the Member's last Club) */
       removeClub: (id, clubId) => request('DELETE', `${member(id)}/clubs/${encodeURIComponent(clubId)}`),
-      /** Instructor/Admin: gives a Member without a login one with `email` -> Member (409: has a login, or email in use) */
+      /**
+       * Instructor/Admin: gives a Member without a login one with `email` -> Member with setupEmailSent
+       * (409: has a login, or email in use)
+       */
       giveLogin: (id, email) => request('POST', `${member(id)}/login`, { email }),
+      /** Instructor/Admin: sends the Member's Setup Email again; resolves with nothing (409: no login, 502: Keycloak failed) */
+      sendSetupEmail: (id) => request('POST', `${member(id)}/setup-email`),
       /** Instructor/Admin: makes the Member with `email` (any Club) a Guardian of the Member -> Member (404: no such Member) */
       addGuardian: (id, email) => request('POST', `${member(id)}/guardians`, { email }),
       /** Instructor/Admin: ends the Guardian's looking after the Member -> Member */
@@ -194,7 +199,7 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
         get: (id) => request('GET', lookedAfter(id)),
         /** Same body as profile.update -> Member */
         update: (id, body) => request('PUT', lookedAfter(id), body),
-        /** Gives the Member without a login one with `email` -> Member (409: has a login, or email in use) */
+        /** Gives the Member without a login one with `email` -> Member with setupEmailSent (409: has a login, or email in use) */
         giveLogin: (id, email) => request('POST', `${lookedAfter(id)}/login`, { email }),
       },
     },

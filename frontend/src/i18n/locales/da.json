@@ -68,6 +68,7 @@
       "noReferences": "Ingen referencer.",
       "notFound": "Medlemmet findes ikke, eller du har ikke adgang til det.",
       "created": "Medlem oprettet. Der er sendt en e-mail til {{email}} om at vælge en adgangskode.",
+      "createdNotSent": "Medlem oprettet, men opsætningsmailen til {{email}} kunne ikke sendes. Send den igen med »Send opsætningsmail igen«.",
       "createdNoLogin": "Medlem oprettet uden login."
     },
     "graduation": {
@@ -134,7 +135,17 @@
       "none": "{{name}} har ikke noget login.",
       "give": "Giv login",
       "given": "{{name}} har fået et login. Der er sendt en e-mail til {{email}} om at vælge en adgangskode.",
+      "givenNotSent": "{{name}} har fået et login, men opsætningsmailen til {{email}} kunne ikke sendes. Send den igen med »Send opsætningsmail igen«.",
+      "givenNotSentAskInstructor": "{{name}} har fået et login, men opsætningsmailen til {{email}} kunne ikke sendes. Bed en instruktør eller admin om at sende den igen.",
       "conflict": "Medlemmet har allerede et login, eller e-mailen er i brug."
+    },
+    "setupEmail": {
+      "title": "Opsætningsmail",
+      "about": "Opsætningsmailen har et link til at vælge en adgangskode og bekræfte e-mailen. Den nuværende adgangskode virker, indtil linket bliver brugt.",
+      "send": "Send opsætningsmail igen",
+      "sent": "Opsætningsmailen er sendt til {{email}}.",
+      "failed": "Opsætningsmailen blev ikke sendt. Prøv igen senere.",
+      "noLogin": "Medlemmet har ikke noget login, så der er ingen opsætningsmail at sende."
     },
     "guardians": {
       "title": "Værger",
