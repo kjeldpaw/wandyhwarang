@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setBrowserLanguages } from '../test/browser';
-import { api, clubs, lea, memberHandlers, members } from '../test/memberService';
+import { api, clubs, lea, memberHandlers, members, setupEmailHandler } from '../test/memberService';
 import { renderApp } from '../test/renderApp';
 import { server } from '../test/server';
 
@@ -155,12 +155,7 @@ test.each(['instructor', 'admin'])(
   async (as) => {
     const requests = onGiveLogin((email) => HttpResponse.json({ ...lea, email, setupEmailSent: false }));
     const sent = [];
-    server.use(
-      http.post(api(`/members/${lea.id}/setup-email`), () => {
-        sent.push(lea.id);
-        return new HttpResponse(null, { status: 204 });
-      }),
-    );
+    server.use(setupEmailHandler(sent));
     const { user } = renderApp(`/members/${lea.id}`, { as });
 
     const login = await screen.findByRole('region', { name: 'Login' });
@@ -177,12 +172,26 @@ test.each(['instructor', 'admin'])(
       'Opsætningsmailen er sendt til lea@example.com.',
     );
     expect(requests).toEqual([{ email: 'lea@example.com' }]);
-    expect(sent).toEqual([lea.id]);
+    expect(sent).toEqual([{ id: lea.id, body: '' }]);
   },
 );
 
 test('giving a login whose Setup Email was sent says where it went', async () => {
   onGiveLogin((email) => HttpResponse.json({ ...lea, email, setupEmailSent: true }));
+  const { user } = renderApp(`/members/${lea.id}`, { as: 'instructor' });
+
+  const login = await screen.findByRole('region', { name: 'Login' });
+  await user.click(within(login).getByRole('button', { name: 'Giv login' }));
+  await user.type(within(login).getByLabelText('E-mail'), 'lea@example.com');
+  await user.click(within(login).getByRole('button', { name: 'Giv login' }));
+
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'Lea Lund har fået et login. Der er sendt en e-mail til lea@example.com om at vælge en adgangskode.',
+  );
+});
+
+test('giving a login with an older member-service, which doesn’t say whether the Setup Email was sent, says where it went', async () => {
+  onGiveLogin((email) => HttpResponse.json({ ...lea, email }));
   const { user } = renderApp(`/members/${lea.id}`, { as: 'instructor' });
 
   const login = await screen.findByRole('region', { name: 'Login' });
