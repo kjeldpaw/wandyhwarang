@@ -294,6 +294,15 @@ test("an Instructor changes a Member's email, which is their login, and is told 
   expect(requests).toEqual([expect.objectContaining({ email: 'mads.ny@example.com' })]);
 });
 
+test('an Instructor editing their own record cannot change their email, which an Admin does', async () => {
+  renderApp(`/members/${members.ida.id}/edit`, { as: 'instructor' });
+
+  const email = await screen.findByLabelText('E-mail');
+  expect(email).toHaveAttribute('readonly');
+  expect(email).toHaveValue(members.ida.email);
+  expect(email).toHaveAccessibleDescription('Kontakt en Admin for at ændre din e-mail.');
+});
+
 test('an email another person has keeps the edit form and says it is in use', async () => {
   onUpdateMads(() => HttpResponse.json({ message: 'A person with email ida@example.com already exists' }, { status: 409 }));
   const { user } = renderApp(`/members/${members.mads.id}/edit`, { as: 'admin' });

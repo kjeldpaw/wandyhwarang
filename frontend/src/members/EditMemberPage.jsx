@@ -11,7 +11,7 @@ import { personalDetailsOf } from './MemberForm';
 
 /**
  * /members/:id/edit: an Instructor or Admin edits a Member's personal details (not Clubs),
- * including the email of a Member with a login, which changes their login. An Admin also changes
+ * including the email of another Member with a login, which changes their login. An Admin also changes
  * the Member's Role, except their own.
  */
 export default function EditMemberPage() {
@@ -42,7 +42,14 @@ function EditMember() {
   const own = member.id === memberId;
 
   // The email is the login: member-service changes it in Keycloak too, and has the Member verify
-  // it. A Member without a login has none to change (null); they are given a login instead.
+  // it. A Member without a login has none to change (null); they are given a login instead. No
+  // one changes their own: an Admin does that, as for the Profile.
+  const emailEditable = Boolean(member.email) && !own;
+  const emailHint = own
+    ? t('profile.emailHint')
+    : emailEditable
+      ? t('members.form.loginEmailHint')
+      : undefined;
   // The Role is a call of its own, made only when it changed; a failure of either stops here.
   const save = async (values) => {
     await api.members.update(id, personalDetailsOf(values));
@@ -53,8 +60,8 @@ function EditMember() {
   return (
     <EditPersonalDetails
       member={member}
-      emailMode={member.email ? 'required' : 'readOnly'}
-      emailHint={member.email ? t('members.form.loginEmailHint') : undefined}
+      emailMode={emailEditable ? 'required' : 'readOnly'}
+      emailHint={emailHint}
       errorMessages={{ conflict: t('members.form.emailInUse') }}
       role={withRole ? { disabled: own, hint: own ? t('members.form.ownRole') : undefined } : undefined}
       draftKey={`member:${id}:edit`}
