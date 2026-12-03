@@ -239,7 +239,6 @@ test("an Instructor edits a Member's personal details and returns to the detail 
 
   expect(await screen.findByRole('heading', { level: 2, name: 'Rediger Mads Medlem' })).toBeInTheDocument();
   expect(screen.getByLabelText('Vej')).toHaveValue('Storegade 12');
-  expect(screen.getByLabelText('E-mail')).toHaveAttribute('readonly');
   expect(screen.queryByRole('group', { name: 'Klubber' })).not.toBeInTheDocument();
 
   await user.clear(screen.getByLabelText('Vej'));
@@ -259,6 +258,67 @@ test("an Instructor edits a Member's personal details and returns to the detail 
       dateOfBirth: '2010-04-01',
     },
   ]);
+});
+
+// Records the body of each PUT of Mads and answers with `response(body)`; GET serves him as last saved.
+function onUpdateMads(response = (body) => HttpResponse.json(body)) {
+  const requests = [];
+  let mads = members.mads;
+  server.use(
+    http.get(api(`/members/${mads.id}`), () => HttpResponse.json(mads)),
+    http.put(api(`/members/${mads.id}`), async ({ request }) => {
+      const body = await request.json();
+      requests.push(body);
+      const answer = response({ ...mads, ...body });
+      if (answer.status === 200) mads = { ...mads, ...body };
+      return answer;
+    }),
+  );
+  return requests;
+}
+
+test("an Instructor changes a Member's email, which is their login, and is told it must be verified", async () => {
+  const requests = onUpdateMads();
+  const { user } = renderApp(`/members/${members.mads.id}/edit`, { as: 'instructor' });
+
+  const email = await screen.findByLabelText('E-mail');
+  expect(email).not.toHaveAttribute('readonly');
+  expect(email).toHaveAccessibleDescription(
+    'E-mailen er medlemmets login. Ændres den, får medlemmet en e-mail om at bekræfte den nye adresse.',
+  );
+  await user.clear(email);
+  await user.type(email, 'mads.ny@example.com');
+  await user.click(screen.getByRole('button', { name: 'Gem' }));
+
+  expect(await screen.findByRole('heading', { level: 2, name: 'Mads Medlem' })).toBeInTheDocument();
+  expect(requests).toEqual([expect.objectContaining({ email: 'mads.ny@example.com' })]);
+});
+
+test('an email another person has keeps the edit form and says it is in use', async () => {
+  onUpdateMads(() => HttpResponse.json({ message: 'A person with email ida@example.com already exists' }, { status: 409 }));
+  const { user } = renderApp(`/members/${members.mads.id}/edit`, { as: 'admin' });
+
+  const email = await screen.findByLabelText('E-mail');
+  await user.clear(email);
+  await user.type(email, 'ida@example.com');
+  await user.click(screen.getByRole('button', { name: 'Gem' }));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('En anden person har allerede denne e-mail.');
+  expect(screen.getByLabelText('E-mail')).toHaveValue('ida@example.com');
+});
+
+test('the edit form rejects a blank or malformed email before anything is sent', async () => {
+  const { user } = renderApp(`/members/${members.mads.id}/edit`, { as: 'admin' });
+
+  const email = await screen.findByLabelText('E-mail');
+  await user.clear(email);
+  await user.click(screen.getByRole('button', { name: 'Gem' }));
+  expect(email).toHaveAccessibleDescription(expect.stringContaining('Skal udfyldes.'));
+
+  await user.type(email, 'mads@');
+  await user.click(screen.getByRole('button', { name: 'Gem' }));
+  expect(email).toHaveAccessibleDescription(expect.stringContaining('Indtast en gyldig e-mail-adresse.'));
+  // No PUT handler: a request would fail the test (MSW rejects unhandled requests).
 });
 
 test('the edit form validates like the create form', async () => {

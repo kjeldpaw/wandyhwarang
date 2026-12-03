@@ -12,7 +12,7 @@ export const ERROR_KINDS = {
   unauthorised: 'unauthorised', // 401 even after one renew; the user is being sent to login
   forbidden: 'forbidden', // 403: role or access rule
   notFound: 'notFound', // 404: missing, or not visible to this user
-  conflict: 'conflict', // 409: duplicate email on create, a second Profile, removing a Member's last Club, deleting a used External Examiner
+  conflict: 'conflict', // 409: duplicate email on create or edit, a second Profile, removing a Member's last Club, deleting a used External Examiner
   validation: 'validation', // 400: invalid request body
   server: 'server', // 5xx or anything else unexpected
 };
@@ -130,7 +130,10 @@ export function createApiClient({ baseUrl, getAccessToken, renew, login }) {
        * (409: email exists; role is Admin only). With an email, the Member's setupEmailSent says whether the Setup Email went out. Without an email (null) the Member gets no login and no Role (400 with one).
        */
       create: (body) => request('POST', '/members', body),
-      /** Same as create without clubIds and role; the email is ignored, it can't change -> Member */
+      /**
+       * Same as create without clubIds and role -> Member. A new email changes the Member's login, which they verify
+       * again (409: no login, or email in use); null or their own leaves it.
+       */
       update: (id, body) => request('PUT', member(id), body),
       /** Admin only, never for the caller's own record: 'member' | 'instructor' | 'admin' -> Member with its role */
       updateRole: (id, role) => request('PUT', `${member(id)}/role`, { role }),
