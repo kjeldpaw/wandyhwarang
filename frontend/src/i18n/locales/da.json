@@ -128,7 +128,9 @@
       "editTitle": "Rediger {{name}}",
       "ownRole": "En anden Admin skal ændre din rolle.",
       "noEmailHint": "Et medlem uden e-mail får ikke noget login.",
-      "roleNeedsLogin": "Kun et medlem med login kan få en rolle."
+      "roleNeedsLogin": "Kun et medlem med login kan få en rolle.",
+      "loginEmailHint": "E-mailen er medlemmets login. Ændres den, får medlemmet en e-mail om at bekræfte den nye adresse.",
+      "emailInUse": "En anden person har allerede denne e-mail."
     },
     "login": {
       "title": "Login",

@@ -128,7 +128,9 @@
       "editTitle": "Edit {{name}}",
       "ownRole": "Another Admin has to change your Role.",
       "noEmailHint": "A Member without an email gets no login.",
-      "roleNeedsLogin": "Only a Member with a login can have a Role."
+      "roleNeedsLogin": "Only a Member with a login can have a Role.",
+      "loginEmailHint": "The email is the Member's login. If it changes, the Member gets an email to confirm the new address.",
+      "emailInUse": "Another person already has this email."
     },
     "login": {
       "title": "Login",
