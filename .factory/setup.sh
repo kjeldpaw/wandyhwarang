@@ -12,7 +12,11 @@ if [[ "$(node --version 2>/dev/null)" != v22.* ]]; then
     | python3 -c 'import json,sys; print(next(r["version"] for r in json.load(sys.stdin) if r["version"].startswith("v22.")))')
   dir="${RUNNER_TEMP:-/tmp}/node-$version"
   mkdir -p "$dir"
-  curl -fsSL "https://nodejs.org/dist/$version/node-$version-linux-x64.tar.xz" | tar -xJ -C "$dir" --strip-components=1
+  file="node-$version-linux-x64.tar.xz"
+  curl -fsSL -o "$dir.tar.xz" "https://nodejs.org/dist/$version/$file"
+  expected=$(curl -fsSL "https://nodejs.org/dist/$version/SHASUMS256.txt" | awk -v f="$file" '$2 == f {print $1}')
+  echo "$expected  $dir.tar.xz" | sha256sum -c --quiet
+  tar -xJf "$dir.tar.xz" -C "$dir" --strip-components=1
   export PATH="$dir/bin:$PATH"
   if [[ -n "${GITHUB_PATH:-}" ]]; then echo "$dir/bin" >> "$GITHUB_PATH"; fi
 fi
